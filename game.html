@@ -141,6 +141,8 @@
           <a-box geometry="width: 0.06; height: 0.15; depth: 0.05" material="color: #2a2a2a" position="0 -0.08 0.02"></a-box>
           <!-- Gun Sight -->
           <a-box geometry="width: 0.02; height: 0.06; depth: 0.02" material="color: #55ff55; emissive: #55ff55" position="0 0.08 -0.05"></a-box>
+          <!-- Ammo Display (back of gun) -->
+          <a-text id="gunAmmoDisplay" value="30/30" align="center" anchor="center" position="0 0 0.08" scale="0.3 0.3 0.3" color="#00ff00" font="https://cdn.jsdelivr.net/npm/three@r127/examples/fonts/helvetiker_regular.typeface.json"></a-text>
         </a-entity>
 
         <!-- Right Hand Model (tracking) -->
@@ -255,6 +257,134 @@
       shotgun: { name: 'Shotgun', damage: 100, ammo: 20, maxAmmo: 20, fireRate: 500, range: 20 }
     };
 
+    // Initialize chests from scene
+    function initChests() {
+      const chestElements = Array.from(document.querySelectorAll('.chest'));
+      chestElements.forEach(chestEl => {
+        gameState.chests.push({
+          element: chestEl,
+          position: chestEl.object3D.position,
+          loot: chestEl.getAttribute('data-loot'),
+          opened: false,
+          lastLootTime: 0
+        });
+      });
+      console.log(`Initialized ${gameState.chests.length} chests`);
+    }
+
+    // Check for chest looting (player proximity)
+    function checkChestLoot() {
+      const rigPos = rig.object3D.position;
+      gameState.chests.forEach(chest => {
+        if (!chest.opened && chest.position) {
+          const dist = rigPos.distanceTo(chest.position);
+          // 3 unit pickup range
+          if (dist < 3) {
+            const now = Date.now();
+            if (now - chest.lastLootTime > 1000) { // 1 second cooldown between loots
+              openChest(chest);
+              chest.lastLootTime = now;
+            }
+          }
+        }
+      });
+    }
+
+    // Open chest and spawn loot
+    function openChest(chest) {
+      const lootType = chest.loot;
+      const pos = chest.position;
+      
+      // Spawn 2-3 items of the specified loot type
+      const itemCount = Math.floor(Math.random() * 2) + 2;
+      for (let i = 0; i < itemCount; i++) {
+        const spreadX = (Math.random() - 0.5) * 3;
+        const spreadZ = (Math.random() - 0.5) * 3;
+        spawnLoot(pos.x + spreadX, pos.y + 1, pos.z + spreadZ, lootType);
+      }
+      
+      // Mark chest as opened and hide it
+      chest.opened = true;
+      chest.element.setAttribute('visible', 'false');
+    }
+
+    // Spawn specific loot type
+    function spawnLoot(x, y, z, lootType) {
+      let item = {
+        type: lootType,
+        position: { x, y, z },
+        element: null
+      };
+
+      const itemEl = document.createElement('a-entity');
+      itemEl.setAttribute('class', 'item');
+      itemEl.setAttribute('position', `${x} ${y} ${z}`);
+
+      if (lootType === 'ammo') {
+        itemEl.setAttribute('geometry', 'primitive: box; width: 0.4; height: 0.4; depth: 0.4');
+        itemEl.setAttribute('material', 'color: #ffaa00; emissive: #ff8800');
+      } else if (lootType === 'rifle') {
+        itemEl.setAttribute('geometry', 'primitive: box; width: 0.3; height: 0.5; depth: 1');
+        itemEl.setAttribute('material', 'color: #888888; metalness: 0.8; emissive: #444444');
+      } else if (lootType === 'shotgun') {
+        itemEl.setAttribute('geometry', 'primitive: box; width: 0.4; height: 0.4; depth: 0.6');
+        itemEl.setAttribute('material', 'color: #333333; metalness: 0.9; emissive: #222222');
+      } else if (lootType === 'health') {
+        itemEl.setAttribute('geometry', 'primitive: box; width: 0.3; height: 0.3; depth: 0.3');
+        itemEl.setAttribute('material', 'color: #ff0000; emissive: #ff3333');
+      }
+
+      scene.appendChild(itemEl);
+      item.element = itemEl;
+      item.position = itemEl.object3D.position;
+      gameState.items.push(item);
+    }
+
+    // Check for item pickup by player
+    function checkItemPickup() {
+      const rigPos = rig.object3D.position;
+      for (let i = gameState.items.length - 1; i >= 0; i--) {
+        const item = gameState.items[i];
+        const dist = rigPos.distanceTo(item.position);
+        
+        // Pickup radius of 2 units
+        if (dist < 2) {
+          handleItemPickup(item);
+          // Remove item from scene and array
+          if (item.element && item.element.parentNode) {
+            scene.removeChild(item.element);
+          }
+          gameState.items.splice(i, 1);
+        }
+      }
+    }
+
+    // Handle item pickup effects
+    function handleItemPickup(item) {
+      if (item.type === 'ammo') {
+        gameState.weapons[gameState.currentWeapon].ammo += 30;
+        gameState.weapons[gameState.currentWeapon].ammo = Math.min(
+          gameState.weapons[gameState.currentWeapon].ammo,
+          gameState.weapons[gameState.currentWeapon].maxAmmo
+        );
+        console.log('Picked up ammo! Current ammo:', gameState.weapons[gameState.currentWeapon].ammo);
+      } else if (item.type === 'health') {
+        gameState.health += 30;
+        gameState.health = Math.min(gameState.health, gameState.maxHealth);
+        console.log('Picked up health! Current health:', gameState.health);
+      } else if (item.type === 'rifle') {
+        gameState.currentWeapon = 'rifle';
+        gameState.weapons.rifle.ammo = gameState.weapons.rifle.maxAmmo;
+        console.log('Picked up rifle!');
+      } else if (item.type === 'shotgun') {
+        gameState.currentWeapon = 'shotgun';
+        gameState.weapons.shotgun.ammo = gameState.weapons.shotgun.maxAmmo;
+        console.log('Picked up shotgun!');
+      }
+      updateHUD();
+      updateGunAmmoDisplay();
+    }
+
     // Game State
     const gameState = {
       health: 100,
@@ -263,6 +393,7 @@
       wave: 1,
       zombies: [],
       items: [],
+      chests: [],
       isGameOver: false,
       gameStarted: false,
       currentWeapon: 'pistol',
@@ -280,6 +411,7 @@
     const rightHand = document.querySelector('#rightHand');
     const leftHand = document.querySelector('#leftHand');
     const gunModel = document.querySelector('#gunModel');
+    const gunAmmoDisplay = document.querySelector('#gunAmmoDisplay');
     const vrHealthBar = document.querySelector('#vrHealthBar');
     const vrHealthBarFill = document.querySelector('#vrHealthBarFill');
     const hud = {
@@ -473,6 +605,22 @@
       }
 
       updateHUD();
+      updateGunAmmoDisplay();
+    }
+
+    // Update gun ammo display on back of gun
+    function updateGunAmmoDisplay() {
+      if (gunAmmoDisplay) {
+        const weapon = gameState.weapons[gameState.currentWeapon];
+        gunAmmoDisplay.setAttribute('value', `${weapon.ammo}/${weapon.maxAmmo}`);
+        
+        // Change color based on ammo level
+        let ammoColor = '#00ff00';
+        if (weapon.ammo < weapon.maxAmmo * 0.25) ammoColor = '#ff0000';
+        else if (weapon.ammo < weapon.maxAmmo * 0.5) ammoColor = '#ffaa00';
+        
+        gunAmmoDisplay.setAttribute('color', ammoColor);
+      }
     }
 
     // Shooting with mouse click
@@ -490,6 +638,7 @@
         gameState.weapons[gameState.currentWeapon].ammo = gameState.weapons[gameState.currentWeapon].maxAmmo;
       }
       updateHUD();
+      updateGunAmmoDisplay();
     });
 
     // Movement component - Camera-relative movement
@@ -539,6 +688,12 @@
       if (gameState.isGameOver || !gameState.gameStarted) return;
 
       const now = Date.now();
+      
+      // Check for chest looting
+      checkChestLoot();
+      
+      // Check for item pickup
+      checkItemPickup();
       
       // Zombie AI
       for (let i = gameState.zombies.length - 1; i >= 0; i--) {
@@ -616,13 +771,17 @@
     // Start game when scene is ready
     if (scene.hasLoaded) {
       gameState.gameStarted = true;
+      initChests();
       spawnWave();
       updateHUD();
+      updateGunAmmoDisplay();
     } else {
       scene.addEventListener('loaded', () => {
         gameState.gameStarted = true;
+        initChests();
         spawnWave();
         updateHUD();
+        updateGunAmmoDisplay();
       });
     }
 
