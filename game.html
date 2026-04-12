@@ -112,21 +112,103 @@
       <!-- CAMERA -->
       <a-entity id="camera" camera look-controls position="0 1.6 0"></a-entity>
       
-      <!-- LEFT CONTROLLER (MOVEMENT) -->
-      <a-entity oculus-touch-controls="hand: left" thumbstick-move></a-entity>
+      <!-- LEFT CONTROLLER (MOVEMENT) / LEFT HAND -->
+      <a-entity id="leftHand" oculus-touch-controls="hand: left" thumbstick-move>
+        <!-- Left Hand Model (tracking) -->
+        <a-entity id="leftHandModel" visible="false">
+          <!-- Palm -->
+          <a-box geometry="width: 0.08; height: 0.08; depth: 0.1" material="color: #ffcc99" position="0 0 0"></a-box>
+          <!-- Index Finger (pointing) -->
+          <a-box geometry="width: 0.02; height: 0.02; depth: 0.12" material="color: #ffcc99" position="0.04 0 -0.08"></a-box>
+          <!-- Middle Finger -->
+          <a-box geometry="width: 0.02; height: 0.02; depth: 0.1" material="color: #ffcc99" position="0 0 -0.08"></a-box>
+          <!-- Ring Finger -->
+          <a-box geometry="width: 0.02; height: 0.02; depth: 0.09" material="color: #ffcc99" position="-0.04 0 -0.07"></a-box>
+          <!-- Thumb -->
+          <a-box geometry="width: 0.02; height: 0.08; depth: 0.03" material="color: #ffcc99" position="0.06 -0.03 0"></a-box>
+        </a-entity>
+      </a-entity>
       
-      <!-- RIGHT CONTROLLER (SHOOTING) -->
-      <a-entity id="rightHand" oculus-touch-controls="hand: right" raycaster="objects: .zombie" line="color: #0f0"></a-entity>
+      <!-- RIGHT CONTROLLER (SHOOTING) / RIGHT HAND WITH PHYSICAL GUN -->
+      <a-entity id="rightHand" oculus-touch-controls="hand: right" raycaster="objects: .zombie" line="color: #0f0">
+        <!-- Gun Model -->
+        <a-entity id="gunModel" position="0 0 0">
+          <!-- Gun Barrel -->
+          <a-box geometry="width: 0.03; height: 0.03; depth: 0.2" material="color: #333333; metalness: 0.9" position="0 0 -0.1"></a-box>
+          <!-- Gun Body -->
+          <a-box geometry="width: 0.08; height: 0.1; depth: 0.15" material="color: #1a1a1a; metalness: 0.7" position="0 0 0"></a-box>
+          <!-- Gun Grip -->
+          <a-box geometry="width: 0.06; height: 0.15; depth: 0.05" material="color: #2a2a2a" position="0 -0.08 0.02"></a-box>
+          <!-- Gun Sight -->
+          <a-box geometry="width: 0.02; height: 0.06; depth: 0.02" material="color: #55ff55; emissive: #55ff55" position="0 0.08 -0.05"></a-box>
+        </a-entity>
+
+        <!-- Right Hand Model (tracking) -->
+        <a-entity id="rightHandModel" visible="false">
+          <!-- Palm -->
+          <a-box geometry="width: 0.08; height: 0.08; depth: 0.1" material="color: #ffcc99" position="0 0 0"></a-box>
+          <!-- Index Finger (pointing for shooting) -->
+          <a-box geometry="width: 0.02; height: 0.02; depth: 0.12" material="color: #ffcc99; emissive: #ff5500" position="0.04 0 -0.08"></a-box>
+          <!-- Middle Finger -->
+          <a-box geometry="width: 0.02; height: 0.02; depth: 0.1" material="color: #ffcc99" position="0 0 -0.08"></a-box>
+          <!-- Ring Finger -->
+          <a-box geometry="width: 0.02; height: 0.02; depth: 0.09" material="color: #ffcc99" position="-0.04 0 -0.07"></a-box>
+          <!-- Thumb -->
+          <a-box geometry="width: 0.02; height: 0.08; depth: 0.03" material="color: #ffcc99" position="0.06 -0.03 0"></a-box>
+        </a-entity>
+      </a-entity>
+
+      <!-- VR HEALTH BAR (World Space) -->
+      <a-entity id="vrHealthBar" position="0 1.2 -0.8">
+        <!-- Health Bar Background -->
+        <a-plane geometry="width: 0.6; height: 0.1" material="color: #1a1a1a; opacity: 0.8" position="0 0 0"></a-plane>
+        <!-- Health Bar Fill -->
+        <a-plane id="vrHealthBarFill" geometry="width: 0.6; height: 0.08" material="color: #00ff00; emissive: #00ff00" position="0 0 0.01"></a-plane>
+        <!-- Health Label -->
+        <a-text value="HEALTH" align="center" position="0 0.08 0.02" scale="0.5 0.5 0.5" color="#00ff00"></a-text>
+      </a-entity>
     </a-entity>
 
-    <!-- ENVIRONMENT -->
-    <a-plane rotation="-90 0 0" width="100" height="100" color="#2a2a2a" static-body></a-plane>
+    <!-- ENVIRONMENT - ARENA FLOOR -->
+    <a-plane rotation="-90 0 0" width="120" height="120" position="0 0 0" color="#1a1a1a" static-body></a-plane>
     
-    <!-- BOUNDARIES -->
-    <a-box position="-50 5 0" width="2" height="20" depth="100" color="#333" static-body></a-box>
-    <a-box position="50 5 0" width="2" height="20" depth="100" color="#333" static-body></a-box>
-    <a-box position="0 5 -50" width="100" height="20" depth="2" color="#333" static-body></a-box>
-    <a-box position="0 5 50" width="100" height="20" depth="2" color="#333" static-body></a-box>
+    <!-- ARENA BOUNDARIES -->
+    <a-box position="-60 5 0" width="2" height="15" depth="120" color="#444" static-body></a-box>
+    <a-box position="60 5 0" width="2" height="15" depth="120" color="#444" static-body></a-box>
+    <a-box position="0 5 -60" width="120" height="15" depth="2" color="#444" static-body></a-box>
+    <a-box position="0 5 60" width="120" height="15" depth="2" color="#444" static-body></a-box>
+
+    <!-- OBSTACLES - Center structures -->
+    <a-box position="0 2 0" width="8" height="4" depth="8" color="#2a4a2a" static-body></a-box>
+    
+    <!-- Corner towers -->
+    <a-box position="-35 2.5 -35" width="4" height="5" depth="4" color="#1a3a1a" static-body></a-box>
+    <a-box position="35 2.5 -35" width="4" height="5" depth="4" color="#1a3a1a" static-body></a-box>
+    <a-box position="-35 2.5 35" width="4" height="5" depth="4" color="#1a3a1a" static-body></a-box>
+    <a-box position="35 2.5 35" width="4" height="5" depth="4" color="#1a3a1a" static-body></a-box>
+
+    <!-- Mid-field barriers -->
+    <a-box position="-25 2 0" width="2" height="4" depth="20" color="#2a3a2a" static-body></a-box>
+    <a-box position="25 2 0" width="2" height="4" depth="20" color="#2a3a2a" static-body></a-box>
+    <a-box position="0 2 -25" width="20" height="4" depth="2" color="#2a3a2a" static-body></a-box>
+    <a-box position="0 2 25" width="20" height="4" depth="2" color="#2a3a2a" static-body></a-box>
+
+    <!-- BUILDINGS WITH LOOT CHESTS -->
+    <!-- Building 1 (North) -->
+    <a-box position="-40 2.5 -50" width="10" height="5" depth="10" color="#3a2a1a" static-body></a-box>
+    <a-box class="chest" position="-40 3 -45" width="2" height="2" depth="2" color="#8B4513" data-loot="ammo"></a-box>
+    
+    <!-- Building 2 (South) -->
+    <a-box position="40 2.5 50" width="10" height="5" depth="10" color="#3a2a1a" static-body></a-box>
+    <a-box class="chest" position="40 3 45" width="2" height="2" depth="2" color="#8B4513" data-loot="rifle"></a-box>
+    
+    <!-- Building 3 (East) -->
+    <a-box position="50 2.5 0" width="10" height="5" depth="10" color="#3a2a1a" static-body></a-box>
+    <a-box class="chest" position="45 3 0" width="2" height="2" depth="2" color="#8B4513" data-loot="shotgun"></a-box>
+    
+    <!-- Building 4 (West) -->
+    <a-box position="-50 2.5 0" width="10" height="5" depth="10" color="#3a2a1a" static-body></a-box>
+    <a-box class="chest" position="-45 3 0" width="2" height="2" depth="2" color="#8B4513" data-loot="health"></a-box>
 
     <!-- SKY -->
     <a-sky color="#1a1a1a"></a-sky>
@@ -143,6 +225,8 @@
   <!-- HUD -->
   <div id="hud">
     <div>Health: <span id="health">100</span></div>
+    <div>Ammo: <span id="ammo">30</span></div>
+    <div>Gun: <span id="gun">Pistol</span></div>
     <div>Kills: <span id="kills">0</span></div>
     <div>Zombies: <span id="zombieCount">0</span></div>
     <div>Wave: <span id="wave">1</span></div>
@@ -164,6 +248,13 @@
   </div>
 
   <script>
+    // Weapon Types
+    const weapons = {
+      pistol: { name: 'Pistol', damage: 25, ammo: 30, maxAmmo: 30, fireRate: 100, range: 50 },
+      rifle: { name: 'Rifle', damage: 50, ammo: 60, maxAmmo: 60, fireRate: 60, range: 100 },
+      shotgun: { name: 'Shotgun', damage: 100, ammo: 20, maxAmmo: 20, fireRate: 500, range: 20 }
+    };
+
     // Game State
     const gameState = {
       health: 100,
@@ -171,16 +262,30 @@
       kills: 0,
       wave: 1,
       zombies: [],
+      items: [],
       isGameOver: false,
-      gameStarted: false
+      gameStarted: false,
+      currentWeapon: 'pistol',
+      weapons: {
+        pistol: { ...weapons.pistol },
+        rifle: { ...weapons.rifle },
+        shotgun: { ...weapons.shotgun }
+      },
+      lastShotTime: 0
     };
 
     const scene = document.querySelector('a-scene');
     const rig = document.querySelector('#rig');
     const camera = document.querySelector('#camera');
     const rightHand = document.querySelector('#rightHand');
+    const leftHand = document.querySelector('#leftHand');
+    const gunModel = document.querySelector('#gunModel');
+    const vrHealthBar = document.querySelector('#vrHealthBar');
+    const vrHealthBarFill = document.querySelector('#vrHealthBarFill');
     const hud = {
       health: document.querySelector('#health'),
+      ammo: document.querySelector('#ammo'),
+      gun: document.querySelector('#gun'),
       kills: document.querySelector('#kills'),
       zombieCount: document.querySelector('#zombieCount'),
       wave: document.querySelector('#wave')
@@ -189,21 +294,93 @@
     // Create a zombie
     function createZombie() {
       const angle = Math.random() * Math.PI * 2;
-      const distance = 20 + Math.random() * 10;
+      const distance = 25 + Math.random() * 15;
       const x = Math.cos(angle) * distance;
       const z = Math.sin(angle) * distance;
 
       const zombie = document.createElement('a-entity');
       zombie.setAttribute('class', 'zombie');
-      zombie.setAttribute('position', `${x} 1 ${z}`);
-      zombie.setAttribute('geometry', 'primitive: box; width: 0.6; height: 1.8; depth: 0.4');
-      zombie.setAttribute('material', 'color: #0a5f0a; metalness: 0.3');
+      zombie.setAttribute('position', `${x} 0 ${z}`);
+
+      // Voxelated Zombie Head (top voxels)
+      for (let vx = -1; vx <= 1; vx++) {
+        for (let vz = -1; vz <= 1; vz++) {
+          const voxel = document.createElement('a-entity');
+          voxel.setAttribute('geometry', 'primitive: box; width: 0.25; height: 0.25; depth: 0.25');
+          voxel.setAttribute('material', 'color: #2a5a2a');
+          voxel.setAttribute('position', `${vx * 0.25} 1.2 ${vz * 0.25}`);
+          zombie.appendChild(voxel);
+        }
+      }
+
+      // Left Eye Voxel (red glow)
+      const leftEye = document.createElement('a-entity');
+      leftEye.setAttribute('geometry', 'primitive: box; width: 0.15; height: 0.15; depth: 0.1');
+      leftEye.setAttribute('material', 'color: #ff0000; emissive: #ff0000; emissiveIntensity: 0.8');
+      leftEye.setAttribute('position', '-0.15 1.3 0.15');
+      zombie.appendChild(leftEye);
+
+      // Right Eye Voxel (red glow)
+      const rightEye = document.createElement('a-entity');
+      rightEye.setAttribute('geometry', 'primitive: box; width: 0.15; height: 0.15; depth: 0.1');
+      rightEye.setAttribute('material', 'color: #ff0000; emissive: #ff0000; emissiveIntensity: 0.8');
+      rightEye.setAttribute('position', '0.15 1.3 0.15');
+      zombie.appendChild(rightEye);
+
+      // Voxelated Body (main torso voxels)
+      for (let vx = -1; vx <= 1; vx++) {
+        for (let vz = -1; vz <= 1; vz++) {
+          for (let vy = 0; vy < 3; vy++) {
+            const voxel = document.createElement('a-entity');
+            voxel.setAttribute('geometry', 'primitive: box; width: 0.25; height: 0.25; depth: 0.25');
+            voxel.setAttribute('material', 'color: #1a4a1a');
+            voxel.setAttribute('position', `${vx * 0.25} ${0.3 + vy * 0.25} ${vz * 0.25}`);
+            zombie.appendChild(voxel);
+          }
+        }
+      }
+
+      // Left Arm (vertical voxels)
+      for (let vy = 0; vy < 3; vy++) {
+        const armVoxel = document.createElement('a-entity');
+        armVoxel.setAttribute('geometry', 'primitive: box; width: 0.2; height: 0.25; depth: 0.2');
+        armVoxel.setAttribute('material', 'color: #1a4a1a');
+        armVoxel.setAttribute('position', `-0.45 ${0.8 - vy * 0.25} 0`);
+        zombie.appendChild(armVoxel);
+      }
+
+      // Right Arm (vertical voxels)
+      for (let vy = 0; vy < 3; vy++) {
+        const armVoxel = document.createElement('a-entity');
+        armVoxel.setAttribute('geometry', 'primitive: box; width: 0.2; height: 0.25; depth: 0.2');
+        armVoxel.setAttribute('material', 'color: #1a4a1a');
+        armVoxel.setAttribute('position', `0.45 ${0.8 - vy * 0.25} 0`);
+        zombie.appendChild(armVoxel);
+      }
+
+      // Left Leg (vertical voxels)
+      for (let vy = 0; vy < 2; vy++) {
+        const legVoxel = document.createElement('a-entity');
+        legVoxel.setAttribute('geometry', 'primitive: box; width: 0.2; height: 0.25; depth: 0.2');
+        legVoxel.setAttribute('material', 'color: #0f3f0f');
+        legVoxel.setAttribute('position', `-0.15 ${0.2 - vy * 0.25} 0`);
+        zombie.appendChild(legVoxel);
+      }
+
+      // Right Leg (vertical voxels)
+      for (let vy = 0; vy < 2; vy++) {
+        const legVoxel = document.createElement('a-entity');
+        legVoxel.setAttribute('geometry', 'primitive: box; width: 0.2; height: 0.25; depth: 0.2');
+        legVoxel.setAttribute('material', 'color: #0f3f0f');
+        legVoxel.setAttribute('position', `0.15 ${0.2 - vy * 0.25} 0`);
+        zombie.appendChild(legVoxel);
+      }
       
       zombie.zombieData = {
-        health: 20,
-        speed: 0.04,
+        health: 100,
+        speed: Math.random() * 0.02 + 0.03,
         lastAttackTime: 0,
-        attackCooldown: 1500
+        attackCooldown: 1000 + Math.random() * 500
       };
 
       scene.appendChild(zombie);
@@ -213,7 +390,10 @@
 
     // Update HUD
     function updateHUD() {
+      const weapon = gameState.weapons[gameState.currentWeapon];
       hud.health.innerText = gameState.health;
+      hud.ammo.innerText = weapon.ammo;
+      hud.gun.innerText = weapon.name;
       hud.kills.innerText = gameState.kills;
       hud.wave.innerText = gameState.wave;
     }
@@ -224,7 +404,7 @@
 
     // Spawn zombies in waves
     function spawnWave() {
-      const zombiesToSpawn = 3 + gameState.wave;
+      const zombiesToSpawn = 3 + gameState.wave * 2;
       for (let i = 0; i < zombiesToSpawn; i++) {
         setTimeout(() => createZombie(), i * 300);
       }
@@ -241,34 +421,58 @@
 
     // Shoot function
     function shoot() {
-      if (gameState.isGameOver) return;
-      
+      if (gameState.isGameOver || !gameState.gameStarted) return;
+
+      const weapon = gameState.weapons[gameState.currentWeapon];
+      const now = Date.now();
+
+      // Check fire rate
+      if (now - gameState.lastShotTime < weapon.fireRate) return;
+      if (weapon.ammo <= 0) return;
+
+      gameState.lastShotTime = now;
+      weapon.ammo--;
+
       const raycaster = new THREE.Raycaster();
       raycaster.setFromCamera(new THREE.Vector2(0, 0), camera.object3D);
       
-      for (let i = gameState.zombies.length - 1; i >= 0; i--) {
+      // Find all zombies in range and sort by distance
+      const hitsInRange = [];
+      for (let i = 0; i < gameState.zombies.length; i++) {
         const zombie = gameState.zombies[i];
         const distance = raycaster.ray.distanceToPoint(zombie.object3D.position);
-        
-        if (distance < 3) {
-          zombie.zombieData.health -= 25;
-          
-          if (zombie.zombieData.health <= 0) {
-            scene.removeChild(zombie);
-            gameState.zombies.splice(i, 1);
-            gameState.kills++;
-            updateHUD();
-            updateZombieCount();
-
-            // Wave progression
-            if (gameState.zombies.length === 0) {
-              gameState.wave++;
-              setTimeout(spawnWave, 2000);
-            }
-          }
-          break;
+        if (distance < weapon.range) {
+          hitsInRange.push({ zombie, distance, index: i });
         }
       }
+
+      // Sort by distance
+      hitsInRange.sort((a, b) => a.distance - b.distance);
+
+      // Damage zombies based on weapon type
+      const shotgunSpread = gameState.currentWeapon === 'shotgun' ? 3 : 1;
+      for (let i = 0; i < Math.min(shotgunSpread, hitsInRange.length); i++) {
+        const { zombie, index } = hitsInRange[i];
+        zombie.zombieData.health -= weapon.damage;
+
+        if (zombie.zombieData.health <= 0) {
+          scene.removeChild(zombie);
+          gameState.zombies.splice(index, 1);
+          gameState.kills++;
+          updateHUD();
+          updateZombieCount();
+
+          // Wave progression
+          if (gameState.zombies.length === 0) {
+            gameState.wave++;
+            setTimeout(spawnWave, 2000);
+          }
+        } else {
+          break; // Only hit first zombie with bullets
+        }
+      }
+
+      updateHUD();
     }
 
     // Shooting with mouse click
@@ -277,13 +481,55 @@
     // Controller shooting (right trigger)
     rightHand.addEventListener('triggerdown', shoot);
 
-    // Movement component
+    // Weapon switching and reload
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '1') gameState.currentWeapon = 'pistol';
+      if (e.key === '2') gameState.currentWeapon = 'rifle';
+      if (e.key === '3') gameState.currentWeapon = 'shotgun';
+      if (e.key === 'r' || e.key === 'R') {
+        gameState.weapons[gameState.currentWeapon].ammo = gameState.weapons[gameState.currentWeapon].maxAmmo;
+      }
+      updateHUD();
+    });
+
+    // Movement component - Camera-relative movement
     AFRAME.registerComponent('thumbstick-move', {
       init: function() {
         this.el.addEventListener('thumbstickmoved', (e) => {
           const move = e.detail;
-          rig.object3D.position.x += move.x * 0.15;
-          rig.object3D.position.z -= move.y * 0.15;
+          
+          // Get camera direction vectors
+          const cameraDirection = new THREE.Vector3(0, 0, -1);
+          cameraDirection.applyQuaternion(camera.object3D.quaternion);
+          
+          const cameraRight = new THREE.Vector3(1, 0, 0);
+          cameraRight.applyQuaternion(camera.object3D.quaternion);
+          
+          // Normalize directions
+          cameraDirection.normalize();
+          cameraRight.normalize();
+          
+          // Remove Y component (don't move up/down with camera)
+          cameraDirection.y = 0;
+          cameraRight.y = 0;
+          
+          // Renormalize after removing Y
+          cameraDirection.normalize();
+          cameraRight.normalize();
+          
+          // Calculate movement based on camera direction
+          const speed = 0.15;
+          const moveVector = new THREE.Vector3();
+          
+          // Forward/backward (Y axis of thumbstick)
+          moveVector.addScaledVector(cameraDirection, move.y * speed);
+          
+          // Left/right strafe (X axis of thumbstick, inverted)
+          moveVector.addScaledVector(cameraRight, -move.x * speed);
+          
+          // Apply movement to rig
+          rig.object3D.position.x += moveVector.x;
+          rig.object3D.position.z += moveVector.z;
         });
       }
     });
@@ -309,10 +555,16 @@
           zombiePos.x += (dx / dist) * zombie.zombieData.speed;
           zombiePos.z += (dz / dist) * zombie.zombieData.speed;
           zombie.setAttribute('position', `${zombiePos.x} ${zombiePos.y} ${zombiePos.z}`);
+          
+          // Make zombie look at player
+          zombie.object3D.lookAt(rigPos);
         }
 
         // Attack player
         if (dist < 1.5) {
+          // Make zombie look at player while attacking
+          zombie.object3D.lookAt(rigPos);
+          
           const timeSinceLastAttack = now - zombie.zombieData.lastAttackTime;
           if (timeSinceLastAttack > zombie.zombieData.attackCooldown) {
             gameState.health -= 10;
@@ -332,7 +584,34 @@
           updateZombieCount();
         }
       }
+
+      // Update gun model rotation to follow camera look direction
+      if (gunModel && camera) {
+        gunModel.object3D.quaternion.copy(camera.object3D.quaternion);
+      }
+
+      // Update VR health bar
+      updateVRHealthBar();
     }, 30);
+
+    // Function to update VR health bar visual
+    function updateVRHealthBar() {
+      if (vrHealthBarFill) {
+        const healthPercent = Math.max(0, gameState.health / gameState.maxHealth);
+        const barWidth = 0.6 * healthPercent;
+        const barX = (0.6 - barWidth) / 2 - 0.3;
+        
+        vrHealthBarFill.setAttribute('geometry', `width: ${Math.max(0, barWidth)}; height: 0.08`);
+        vrHealthBarFill.setAttribute('position', `${barX} 0 0.01`);
+        
+        // Change color based on health
+        let barColor = '#00ff00';
+        if (healthPercent < 0.5) barColor = '#ffaa00';
+        if (healthPercent < 0.25) barColor = '#ff0000';
+        
+        vrHealthBarFill.setAttribute('material', `color: ${barColor}; emissive: ${barColor}`);
+      }
+    }
 
     // Start game when scene is ready
     if (scene.hasLoaded) {
