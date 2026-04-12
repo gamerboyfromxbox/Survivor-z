@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Survivor-z - Zombie Game Menu</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .menu-content {
+      text-align: center;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin: 30px 0;
+      max-width: 900px;
+    }
+
+    .feature-card {
+      background: rgba(0, 255, 0, 0.05);
+      border: 1px solid #0f0;
+      padding: 20px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      background: rgba(0, 255, 0, 0.1);
+      box-shadow: 0 0 15px rgba(0, 255, 0, 0.2);
+      transform: translateY(-5px);
+    }
+
+    .feature-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .feature-card h3 {
+      color: #0f0;
+      margin-bottom: 10px;
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>█▀ █   █   █ █ █ ▀█▀ ▄▀▄ █▀  ▀▌█</h1>
+      <h1 style="font-size: 3rem; margin-top: -10px;">SURVIVOR-Z</h1>
+      <p class="subtitle">Survive the Zombie Apocalypse</p>
+    </header>
+
+    <div class="panel menu-content" style="max-width: 800px;">
+      <p style="font-size: 1.1rem; margin-bottom: 30px;">
+        Welcome to SURVIVOR-Z, a thrilling zombie survival game. 
+        Fight off waves of undead enemies, survive as long as you can, and climb the leaderboard.
+      </p>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🧟</div>
+          <h3>Wave-Based Survival</h3>
+          <p>Each wave brings more zombies. How many can you survive?</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <h3>Precise Aiming</h3>
+          <p>Click to shoot. Take down zombies efficiently.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Score Tracking</h3>
+          <p>Earn points for zombie kills and wave progression.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🕐</div>
+          <h3>Intense Action</h3>
+          <p>Real-time zombie AI and fast-paced gameplay.</p>
+        </div>
+      </div>
+
+      <div class="button-group" style="margin-top: 40px;">
+        <a href="game.html" class="button">START GAME</a>
+        <a href="instructions.html" class="button secondary">HOW TO PLAY</a>
+        <a href="index.html" class="button secondary">MAIN MENU</a>
+      </div>
+
+      <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #0f0; opacity: 0.7;">
+        <p style="font-size: 0.9rem;">⚠️ VR Support: Use WebXR-compatible browser for VR mode</p>
+        <p style="font-size: 0.9rem;">🖱️ Desktop: Click to shoot | WASD to move</p>
+        <p style="font-size: 0.9rem;">🎮 VR: Right trigger to shoot | Left thumbstick to move</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    SURVIVOR-Z v1.0
+  </footer>
+</body>
+
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+    <title>Bonelab Style VR</title>
+
+      <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+
+        <!-- Physics -->
+          <script src="https://cdn.jsdelivr.net/npm/aframe-physics-system@4.0.1/dist/aframe-physics-system.min.js"></script>
+
+            <!-- Grab system -->
+              <script src="https://cdn.jsdelivr.net/npm/super-hands@4.0.5/dist/super-hands.min.js"></script>
+              </head>
+
+              <body>
+                <a-scene
+                    physics="gravity: -9.8"
+                        vr-mode-ui="enabled: true"
+                            webxr="optionalFeatures: local-floor, hand-tracking">
+
+                                <!-- PLAYER RIG -->
+                                    <a-entity id="rig" position="0 0 0">
+
+                                          <!-- CAMERA (height auto handled by WebXR) -->
+                                                <a-entity id="camera" camera look-controls position="0 1.6 0"></a-entity>
+
+                                                      <!-- LEFT HAND -->
+                                                            <a-entity
+                                                                    hand-tracking-controls="hand: left"
+                                                                            super-hands
+                                                                                    sphere-collider="objects: .grabbable"
+                                                                                            static-body="shape: sphere; radius: 0.05">
+                                                                                                  </a-entity>
+
+                                                                                                        <!-- RIGHT HAND -->
+                                                                                                              <a-entity
+                                                                                                                      hand-tracking-controls="hand: right"
+                                                                                                                              super-hands
+                                                                                                                                      sphere-collider="objects: .grabbable"
+                                                                                                                                              static-body="shape: sphere; radius: 0.05">
+                                                                                                                                                    </a-entity>
+
+                                                                                                                                                          <!-- CONTROLLER MOVEMENT -->
+                                                                                                                                                                <a-entity
+                                                                                                                                                                        oculus-touch-controls="hand: left"
+                                                                                                                                                                                thumbstick-move>
+                                                                                                                                                                                      </a-entity>
+
+                                                                                                                                                                                          </a-entity>
+
+                                                                                                                                                                                              <!-- FLOOR -->
+                                                                                                                                                                                                  <a-plane rotation="-90 0 0" width="50" height="50"
+                                                                                                                                                                                                        color="#4CAF50"
+                                                                                                                                                                                                              static-body>
+                                                                                                                                                                                                                  </a-plane>
+
+                                                                                                                                                                                                                      <!-- GRABBABLE OBJECT -->
+                                                                                                                                                                                                                          <a-box
+                                                                                                                                                                                                                                position="0 2 -3"
+                                                                                                                                                                                                                                      color="red"
+                                                                                                                                                                                                                                            class="grabbable"
+                                                                                                                                                                                                                                                  dynamic-body>
+                                                                                                                                                                                                                                                      </a-box>
+
+                                                                                                                                                                                                                                                          <!-- STACK OBJECTS -->
+                                                                                                                                                                                                                                                              <a-box position="1 3 -4" class="grabbable" dynamic-body></a-box>
+                                                                                                                                                                                                                                                                  <a-box position="1 4 -4" class="grabbable" dynamic-body></a-box>
+
+                                                                                                                                                                                                                                                                      <!-- SKY -->
+                                                                                                                                                                                                                                                                          <a-sky color="#87CEEB"></a-sky>
+
+                                                                                                                                                                                                                                                                            </a-scene>
+
+                                                                                                                                                                                                                                                                              <script>
+                                                                                                                                                                                                                                                                                  // Smooth movement (Bonelab-style-ish)
+                                                                                                                                                                                                                                                                                      AFRAME.registerComponent('thumbstick-move', {
+                                                                                                                                                                                                                                                                                              init: function () {
+                                                                                                                                                                                                                                                                                                        this.el.addEventListener('thumbstickmoved', (e) => {
+                                                                                                                                                                                                                                                                                                                      const rig = document.querySelector('#rig');
+                                                                                                                                                                                                                                                                                                                                const move = e.detail;
+
+                                                                                                                                                                                                                                                                                                                                          rig.object3D.position.x += move.x * 0.1;
+                                                                                                                                                                                                                                                                                                                                                    rig.object3D.position.z += move.y * 0.1;
+                                                                                                                                                                                                                                                                                                        });
+                                                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                                                      });
+                                                                                                                                                                                                                                                                                        </script>
+
+                                                                                                                                                                                                                                                                                        </body>
+                                                                                                                                                                                                                                                                                        </html>
+                                                                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                                                                                        })
+                                                                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                                                                      })

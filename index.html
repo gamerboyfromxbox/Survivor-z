@@ -3,312 +3,200 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Survivor-z - Zombie Game</title>
-  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/aframe-physics-system@4.0.1/dist/aframe-physics-system.min.js"></script>
+  <title>Survivor-z - Play Free Online</title>
+  <link rel="stylesheet" href="styles.css">
   <style>
-    body {
-      margin: 0;
-      overflow: hidden;
-      background: #000;
-    }
-    #hud {
-      position: absolute;
-      top: 20px;
-      left: 20px;
-      z-index: 100;
-      color: #0f0;
-      font-family: monospace;
-      font-size: 24px;
-      text-shadow: 0 0 10px #0f0;
-    }
-    #crosshair {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 50;
-      color: #0f0;
-      font-size: 24px;
-      text-shadow: 0 0 10px #0f0;
-    }
-    #gameOverScreen {
-      display: none;
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 200;
-      background: rgba(0, 0, 0, 0.9);
-      padding: 40px;
+    .hero-section {
       text-align: center;
-      border: 3px solid #0f0;
+      margin-bottom: 60px;
+    }
+
+    .game-description {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      margin: 30px 0;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-section {
+      margin: 50px 0;
+    }
+
+    .quick-links {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 40px 0;
+      flex-wrap: wrap;
+    }
+
+    .quick-links a {
       color: #0f0;
-      font-family: monospace;
-      min-width: 300px;
+      text-decoration: none;
+      border: 1px solid #0f0;
+      padding: 8px 15px;
+      border-radius: 3px;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
     }
-    #gameOverScreen h1 {
-      font-size: 48px;
-      margin: 0 0 20px 0;
+
+    .quick-links a:hover {
+      background: rgba(0, 255, 0, 0.1);
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
     }
-    #gameOverScreen p {
-      font-size: 24px;
-      margin: 10px 0;
+
+    .news-section {
+      background: rgba(0, 255, 0, 0.05);
+      border: 1px solid #0f0;
+      padding: 25px;
+      border-radius: 8px;
+      margin: 30px auto;
+      max-width: 600px;
+      text-align: left;
+    }
+
+    .news-item {
+      margin: 15px 0;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(0, 255, 0, 0.3);
+    }
+
+    .news-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .news-date {
+      color: #0a8f0a;
+      font-size: 0.85rem;
+      margin-bottom: 5px;
+    }
+
+    .news-title {
+      color: #0f0;
+      font-weight: bold;
+      margin-bottom: 3px;
+    }
+
+    .news-text {
+      opacity: 0.85;
+      font-size: 0.95rem;
+    }
+
+    .system-reqs {
+      background: rgba(0, 255, 0, 0.05);
+      border-left: 4px solid #0f0;
+      padding: 15px;
+      margin: 20px auto;
+      max-width: 600px;
+      border-radius: 3px;
+      font-size: 0.9rem;
     }
   </style>
 </head>
 
 <body>
-  <a-scene physics="gravity: -9.8" vr-mode-ui="enabled: true" webxr="optionalFeatures: local-floor">
+  <div class="container">
+    <header class="hero-section">
+      <h1>█▀ █   █   █ █ █ ▀█▀ ▄▀▄ █▀  ▀▌█</h1>
+      <h1 style="font-size: 3rem; margin-top: -10px;">SURVIVOR-Z</h1>
+      <p class="subtitle">Face the Zombie Apocalypse • Test Your Skills • Survive</p>
+    </header>
 
-    <!-- PLAYER RIG -->
-    <a-entity id="rig" position="0 0 0">
-      <!-- CAMERA -->
-      <a-entity id="camera" camera look-controls position="0 1.6 0"></a-entity>
-      
-      <!-- LEFT CONTROLLER (MOVEMENT) -->
-      <a-entity oculus-touch-controls="hand: left" thumbstick-move></a-entity>
-      
-      <!-- RIGHT CONTROLLER (SHOOTING) -->
-      <a-entity id="rightHand" oculus-touch-controls="hand: right" raycaster="objects: .zombie" line="color: #0f0"></a-entity>
-    </a-entity>
+    <div class="panel" style="max-width: 800px;">
+      <div class="game-description">
+        <p>
+          Experience intense zombie survival action in SURVIVOR-Z. 
+          Armed with nothing but your reflexes and marksmanship, 
+          survive increasingly difficult waves of undead enemies. 
+          How long can YOU last?
+        </p>
+      </div>
 
-    <!-- ENVIRONMENT -->
-    <a-plane rotation="-90 0 0" width="100" height="100" color="#2a2a2a" static-body></a-plane>
-    
-    <!-- BOUNDARIES -->
-    <a-box position="-50 5 0" width="2" height="20" depth="100" color="#333" static-body></a-box>
-    <a-box position="50 5 0" width="2" height="20" depth="100" color="#333" static-body></a-box>
-    <a-box position="0 5 -50" width="100" height="20" depth="2" color="#333" static-body></a-box>
-    <a-box position="0 5 50" width="100" height="20" depth="2" color="#333" static-body></a-box>
+      <div class="cta-section">
+        <a href="menu.html" class="button">▶ PLAY NOW</a>
+      </div>
 
-    <!-- SKY -->
-    <a-sky color="#1a1a1a"></a-sky>
+      <div class="quick-links">
+        <a href="menu.html">Game Menu</a>
+        <a href="instructions.html">How to Play</a>
+        <a href="#features">Features</a>
+      </div>
 
-    <!-- LIGHTING -->
-    <a-light type="ambient" intensity="0.6"></a-light>
-    <a-light type="directional" intensity="0.8" position="10 20 10"></a-light>
+      <div id="features" style="margin-top: 50px; padding-top: 30px; border-top: 1px solid #0f0;">
+        <h2 style="color: #0f0; text-align: center; margin-bottom: 30px;">KEY FEATURES</h2>
 
-  </a-scene>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+          <div style="background: rgba(0, 255, 0, 0.05); padding: 20px; border-radius: 5px; border-left: 3px solid #0f0;">
+            <h3 style="color: #0f0; margin-bottom: 10px;">🎮 Multi-Platform</h3>
+            <p>Play on desktop with keyboard/mouse or VR headset with controllers</p>
+          </div>
+          <div style="background: rgba(0, 255, 0, 0.05); padding: 20px; border-radius: 5px; border-left: 3px solid #0f0;">
+            <h3 style="color: #0f0; margin-bottom: 10px;">📈 Progressive Difficulty</h3>
+            <p>Each wave brings more zombies and tougher challenges</p>
+          </div>
+          <div style="background: rgba(0, 255, 0, 0.05); padding: 20px; border-radius: 5px; border-left: 3px solid #0f0;">
+            <h3 style="color: #0f0; margin-bottom: 10px;">🎯 Precise Aiming</h3>
+            <p>Click to shoot and eliminate zombies efficiently</p>
+          </div>
+          <div style="background: rgba(0, 255, 0, 0.05); padding: 20px; border-radius: 5px; border-left: 3px solid #0f0;">
+            <h3 style="color: #0f0; margin-bottom: 10px;">📊 Score Tracking</h3>
+            <p>Earn points for kills and how long you survive</p>
+          </div>
+          <div style="background: rgba(0, 255, 0, 0.05); padding: 20px; border-radius: 5px; border-left: 3px solid #0f0;">
+            <h3 style="color: #0f0; margin-bottom: 10px;">🕐 Fast-Paced Action</h3>
+            <p>Real-time zombie AI and intense survival gameplay</p>
+          </div>
+          <div style="background: rgba(0, 255, 0, 0.05); padding: 20px; border-radius: 5px; border-left: 3px solid #0f0;">
+            <h3 style="color: #0f0; margin-bottom: 10px;">🌐 Browser-Based</h3>
+            <p>No downloads needed - play directly in your browser</p>
+          </div>
+        </div>
+      </div>
 
-  <!-- HUD -->
-  <div id="hud">
-    <div>Health: <span id="health">100</span></div>
-    <div>Kills: <span id="kills">0</span></div>
-    <div>Zombies: <span id="zombieCount">0</span></div>
-    <div>Wave: <span id="wave">1</span></div>
-  </div>
-
-  <!-- CROSSHAIR -->
-  <div id="crosshair">+</div>
-
-  <!-- GAME OVER SCREEN -->
-  <div id="gameOverScreen">
-    <h1>GAME OVER</h1>
-    <p>Final Score: <span id="finalScore">0</span></p>
-    <p>Kills: <span id="finalKills">0</span></p>
-    <p>Waves Survived: <span id="finalWaves">0</span></p>
-    <p style="margin-top: 30px; font-size: 18px;">Refresh the page to restart</p>
-  </div>
-
-  <script>
-    // Game State
-    const gameState = {
-      health: 100,
-      maxHealth: 100,
-      kills: 0,
-      wave: 1,
-      zombies: [],
-      isGameOver: false,
-      spawnRate: 1000,
-      lastSpawnTime: 0
-    };
-
-    const scene = document.querySelector('a-scene');
-    const rig = document.querySelector('#rig');
-    const camera = document.querySelector('#camera');
-    const hud = {
-      health: document.querySelector('#health'),
-      kills: document.querySelector('#kills'),
-      zombieCount: document.querySelector('#zombieCount'),
-      wave: document.querySelector('#wave')
-    };
-
-    // Create a zombie
-    function createZombie() {
-      const angle = Math.random() * Math.PI * 2;
-      const distance = 20 + Math.random() * 10;
-      const x = Math.cos(angle) * distance;
-      const z = Math.sin(angle) * distance;
-
-      const zombie = document.createElement('a-entity');
-      zombie.setAttribute('class', 'zombie');
-      zombie.setAttribute('position', `${x} 1 ${z}`);
-      zombie.setAttribute('geometry', 'primitive: box; width: 0.6; height: 1.8; depth: 0.4');
-      zombie.setAttribute('material', 'color: #0a5f0a; metalness: 0.3');
-      zombie.setAttribute('dynamic-body', 'shape: box; mass: 50');
-      
-      zombie.data = {
-        health: 20,
-        speed: 0.03,
-        lastAttackTime: 0,
-        attackCooldown: 2000
-      };
-
-      scene.appendChild(zombie);
-      gameState.zombies.push(zombie);
-      updateZombieCount();
-    }
-
-    // Update HUD
-    function updateHUD() {
-      hud.health.innerText = gameState.health;
-      hud.kills.innerText = gameState.kills;
-      hud.wave.innerText = gameState.wave;
-    }
-
-    function updateZombieCount() {
-      hud.zombieCount.innerText = gameState.zombies.length;
-    }
-
-    // Spawn zombies in waves
-    function spawnWave() {
-      const zombiesToSpawn = 3 + gameState.wave;
-      for (let i = 0; i < zombiesToSpawn; i++) {
-        setTimeout(() => createZombie(), i * 500);
-      }
-    }
-
-    // Game Over
-    function gameOver() {
-      gameState.isGameOver = true;
-      document.querySelector('#gameOverScreen').style.display = 'block';
-      document.querySelector('#finalScore').innerText = gameState.kills * 100;
-      document.querySelector('#finalKills').innerText = gameState.kills;
-      document.querySelector('#finalWaves').innerText = gameState.wave;
-    }
-
-    // Shooting
-    document.addEventListener('click', () => {
-      if (gameState.isGameOver) return;
-      
-      const raycaster = new THREE.Raycaster();
-      raycaster.setFromCamera(new THREE.Vector2(0, 0), camera.object3D);
-      
-      gameState.zombies.forEach((zombie, index) => {
-        const distance = raycaster.ray.distanceToPoint(zombie.object3D.position);
-        if (distance < 2) {
-          zombie.data.health -= 25;
-          
-          if (zombie.data.health <= 0) {
-            zombie.parentElement.removeChild(zombie);
-            gameState.zombies.splice(index, 1);
-            gameState.kills++;
-            updateHUD();
-            updateZombieCount();
-
-            // Wave progression
-            if (gameState.zombies.length === 0) {
-              gameState.wave++;
-              spawnWave();
-            }
-          }
-        }
-      });
-    });
-
-    // Controller shooting (right trigger)
-    document.querySelector('#rightHand').addEventListener('triggerdown', () => {
-      if (gameState.isGameOver) return;
-      
-      const raycaster = new THREE.Raycaster();
-      raycaster.setFromCamera(new THREE.Vector2(0, 0), camera.object3D);
-      
-      gameState.zombies.forEach((zombie, index) => {
-        const distance = raycaster.ray.distanceToPoint(zombie.object3D.position);
-        if (distance < 2) {
-          zombie.data.health -= 25;
-          
-          if (zombie.data.health <= 0) {
-            zombie.parentElement.removeChild(zombie);
-            gameState.zombies.splice(index, 1);
-            gameState.kills++;
-            updateHUD();
-            updateZombieCount();
-
-            if (gameState.zombies.length === 0) {
-              gameState.wave++;
-              spawnWave();
-            }
-          }
-        }
-      });
-    });
-
-    // Movement component
-    AFRAME.registerComponent('thumbstick-move', {
-      init: function() {
-        this.el.addEventListener('thumbstickmoved', (e) => {
-          const move = e.detail;
-          rig.object3D.position.x += move.x * 0.15;
-          rig.object3D.position.z -= move.y * 0.15;
-        });
-      }
-    });
-
-    // Main game loop
-    setInterval(() => {
-      if (gameState.isGameOver) return;
-
-      const now = Date.now();
-      if (now - gameState.lastSpawnTime > gameState.spawnRate && gameState.zombies.length < 15) {
-        gameState.lastSpawnTime = now;
-      }
-
-      // Zombie AI
-      gameState.zombies.forEach((zombie, index) => {
-        const zombiePos = zombie.object3D.position;
-        const rigPos = rig.object3D.position;
+      <div class="news-section">
+        <h3 style="color: #0f0; margin-top: 0;">📰 LATEST UPDATES</h3>
         
-        const dx = rigPos.x - zombiePos.x;
-        const dz = rigPos.z - zombiePos.z;
-        const dist = Math.sqrt(dx * dx + dz * dz);
+        <div class="news-item">
+          <div class="news-date">April 12, 2026</div>
+          <div class="news-title">✓ Game Launch</div>
+          <div class="news-text">Survivor-z is now live! Fight off waves of zombies and test your survival skills.</div>
+        </div>
 
-        // Move toward player
-        if (dist > 1) {
-          zombie.object3D.position.x += (dx / dist) * gameState.zombies[index].data.speed;
-          zombie.object3D.position.z += (dz / dist) * gameState.zombies[index].data.speed;
-        }
+        <div class="news-item">
+          <div class="news-date">Coming Soon</div>
+          <div class="news-title">🏆 Leaderboard System</div>
+          <div class="news-text">Global rankings and score tracking to compete with other survivors.</div>
+        </div>
 
-        // Attack player
-        if (dist < 1.5) {
-          const timeSinceLastAttack = now - zombie.data.lastAttackTime;
-          if (timeSinceLastAttack > zombie.data.attackCooldown) {
-            gameState.health -= 10;
-            zombie.data.lastAttackTime = now;
-            updateHUD();
+        <div class="news-item">
+          <div class="news-date">Coming Soon</div>
+          <div class="news-title">🎮 Power-ups & Weapons</div>
+          <div class="news-text">Special items to enhance your survival capabilities during gameplay.</div>
+        </div>
+      </div>
 
-            if (gameState.health <= 0) {
-              gameOver();
-            }
-          }
-        }
+      <div class="system-reqs">
+        <strong style="color: #0f0;">💻 System Requirements:</strong><br>
+        ✓ Modern web browser (Chrome, Firefox, Edge, Safari)<br>
+        ✓ JavaScript enabled<br>
+        ✓ Keyboard & Mouse OR VR Headset with WebXR support<br>
+        ✓ Stable internet connection
+      </div>
 
-        // Remove zombies that fell off map
-        if (Math.abs(zombiePos.x) > 60 || Math.abs(zombiePos.z) > 60) {
-          zombie.parentElement.removeChild(zombie);
-          gameState.zombies.splice(index, 1);
-          updateZombieCount();
-        }
-      });
-    }, 30);
+      <div class="button-group" style="margin-top: 40px;">
+        <a href="menu.html" class="button">▶ START GAME</a>
+        <a href="instructions.html" class="button secondary">HOW TO PLAY</a>
+      </div>
+    </div>
+  </div>
 
-    // Start game
-    scene.addEventListener('loaded', () => {
-      spawnWave();
-      updateHUD();
-    });
-  </script>
-
+  <footer>
+    SURVIVOR-Z v1.0 • Made with A-Frame • Web-Based VR Game
+  </footer>
 </body>
+
 </html>

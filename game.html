@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Survivor-z - Zombie Game</title>
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aframe-physics-system@4.0.1/dist/aframe-physics-system.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+    }
+    a-scene {
+      width: 100%;
+      height: 100%;
+    }
+    #hud {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+      color: #0f0;
+      font-family: monospace;
+      font-size: 18px;
+      text-shadow: 0 0 10px #0f0;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 15px;
+      border: 2px solid #0f0;
+      border-radius: 5px;
+      min-width: 150px;
+    }
+    #hud div {
+      margin: 5px 0;
+    }
+    #hud span {
+      color: #0f0;
+      font-weight: bold;
+    }
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 50;
+      color: #0f0;
+      font-size: 28px;
+      text-shadow: 0 0 10px #0f0;
+      user-select: none;
+      pointer-events: none;
+    }
+    #gameOverScreen {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 200;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.95), rgba(10, 10, 10, 0.95));
+      padding: 50px;
+      text-align: center;
+      border: 3px solid #0f0;
+      color: #0f0;
+      font-family: monospace;
+      min-width: 350px;
+      border-radius: 10px;
+      box-shadow: 0 0 30px rgba(0, 255, 0, 0.5);
+    }
+    #gameOverScreen h1 {
+      font-size: 3.5rem;
+      margin: 0 0 20px 0;
+      text-shadow: 0 0 20px #0f0;
+    }
+    #gameOverScreen p {
+      font-size: 1.2rem;
+      margin: 15px 0;
+    }
+    #gameOverScreen .final-score {
+      font-size: 2rem;
+      color: #0a8f0a;
+      margin: 20px 0;
+    }
+    #menuButton {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      padding: 10px 20px;
+      background: rgba(0, 255, 0, 0.1);
+      color: #0f0;
+      border: 2px solid #0f0;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: monospace;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+    #menuButton:hover {
+      background: rgba(0, 255, 0, 0.2);
+      box-shadow: 0 0 10px #0f0;
+    }
+  </style>
+</head>
+
+<body>
+  <a-scene physics="gravity: -9.8" vr-mode-ui="enabled: true" webxr="optionalFeatures: local-floor">
+
+    <!-- PLAYER RIG -->
+    <a-entity id="rig" position="0 0 0">
+      <!-- CAMERA -->
+      <a-entity id="camera" camera look-controls position="0 1.6 0"></a-entity>
+      
+      <!-- LEFT CONTROLLER (MOVEMENT) -->
+      <a-entity oculus-touch-controls="hand: left" thumbstick-move></a-entity>
+      
+      <!-- RIGHT CONTROLLER (SHOOTING) -->
+      <a-entity id="rightHand" oculus-touch-controls="hand: right" raycaster="objects: .zombie" line="color: #0f0"></a-entity>
+    </a-entity>
+
+    <!-- ENVIRONMENT -->
+    <a-plane rotation="-90 0 0" width="100" height="100" color="#2a2a2a" static-body></a-plane>
+    
+    <!-- BOUNDARIES -->
+    <a-box position="-50 5 0" width="2" height="20" depth="100" color="#333" static-body></a-box>
+    <a-box position="50 5 0" width="2" height="20" depth="100" color="#333" static-body></a-box>
+    <a-box position="0 5 -50" width="100" height="20" depth="2" color="#333" static-body></a-box>
+    <a-box position="0 5 50" width="100" height="20" depth="2" color="#333" static-body></a-box>
+
+    <!-- SKY -->
+    <a-sky color="#1a1a1a"></a-sky>
+
+    <!-- LIGHTING -->
+    <a-light type="ambient" intensity="0.6"></a-light>
+    <a-light type="directional" intensity="0.8" position="10 20 10"></a-light>
+
+  </a-scene>
+
+  <!-- MENU BUTTON -->
+  <button id="menuButton" onclick="confirmExit()">MENU</button>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div>Health: <span id="health">100</span></div>
+    <div>Kills: <span id="kills">0</span></div>
+    <div>Zombies: <span id="zombieCount">0</span></div>
+    <div>Wave: <span id="wave">1</span></div>
+  </div>
+
+  <!-- CROSSHAIR -->
+  <div id="crosshair">+</div>
+
+  <!-- GAME OVER SCREEN -->
+  <div id="gameOverScreen">
+    <h1>GAME OVER</h1>
+    <p>You survived for <span id="finalWaves">0</span> waves</p>
+    <div class="final-score">
+      Score: <span id="finalScore">0</span>
+    </div>
+    <p>Kills: <span id="finalKills">0</span></p>
+    <p style="margin-top: 30px; font-size: 1rem;">Click button below to return to menu</p>
+    <button onclick="goToMenu()" class="button" style="margin-top: 20px;">BACK TO MENU</button>
+  </div>
+
+  <script>
+    // Game State
+    const gameState = {
+      health: 100,
+      maxHealth: 100,
+      kills: 0,
+      wave: 1,
+      zombies: [],
+      isGameOver: false,
+      gameStarted: false
+    };
+
+    const scene = document.querySelector('a-scene');
+    const rig = document.querySelector('#rig');
+    const camera = document.querySelector('#camera');
+    const rightHand = document.querySelector('#rightHand');
+    const hud = {
+      health: document.querySelector('#health'),
+      kills: document.querySelector('#kills'),
+      zombieCount: document.querySelector('#zombieCount'),
+      wave: document.querySelector('#wave')
+    };
+
+    // Create a zombie
+    function createZombie() {
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 20 + Math.random() * 10;
+      const x = Math.cos(angle) * distance;
+      const z = Math.sin(angle) * distance;
+
+      const zombie = document.createElement('a-entity');
+      zombie.setAttribute('class', 'zombie');
+      zombie.setAttribute('position', `${x} 1 ${z}`);
+      zombie.setAttribute('geometry', 'primitive: box; width: 0.6; height: 1.8; depth: 0.4');
+      zombie.setAttribute('material', 'color: #0a5f0a; metalness: 0.3');
+      
+      zombie.zombieData = {
+        health: 20,
+        speed: 0.04,
+        lastAttackTime: 0,
+        attackCooldown: 1500
+      };
+
+      scene.appendChild(zombie);
+      gameState.zombies.push(zombie);
+      updateZombieCount();
+    }
+
+    // Update HUD
+    function updateHUD() {
+      hud.health.innerText = gameState.health;
+      hud.kills.innerText = gameState.kills;
+      hud.wave.innerText = gameState.wave;
+    }
+
+    function updateZombieCount() {
+      hud.zombieCount.innerText = gameState.zombies.length;
+    }
+
+    // Spawn zombies in waves
+    function spawnWave() {
+      const zombiesToSpawn = 3 + gameState.wave;
+      for (let i = 0; i < zombiesToSpawn; i++) {
+        setTimeout(() => createZombie(), i * 300);
+      }
+    }
+
+    // Game Over
+    function gameOver() {
+      gameState.isGameOver = true;
+      document.querySelector('#gameOverScreen').style.display = 'block';
+      document.querySelector('#finalScore').innerText = gameState.kills * 100;
+      document.querySelector('#finalKills').innerText = gameState.kills;
+      document.querySelector('#finalWaves').innerText = gameState.wave;
+    }
+
+    // Shoot function
+    function shoot() {
+      if (gameState.isGameOver) return;
+      
+      const raycaster = new THREE.Raycaster();
+      raycaster.setFromCamera(new THREE.Vector2(0, 0), camera.object3D);
+      
+      for (let i = gameState.zombies.length - 1; i >= 0; i--) {
+        const zombie = gameState.zombies[i];
+        const distance = raycaster.ray.distanceToPoint(zombie.object3D.position);
+        
+        if (distance < 3) {
+          zombie.zombieData.health -= 25;
+          
+          if (zombie.zombieData.health <= 0) {
+            scene.removeChild(zombie);
+            gameState.zombies.splice(i, 1);
+            gameState.kills++;
+            updateHUD();
+            updateZombieCount();
+
+            // Wave progression
+            if (gameState.zombies.length === 0) {
+              gameState.wave++;
+              setTimeout(spawnWave, 2000);
+            }
+          }
+          break;
+        }
+      }
+    }
+
+    // Shooting with mouse click
+    document.addEventListener('click', shoot);
+
+    // Controller shooting (right trigger)
+    rightHand.addEventListener('triggerdown', shoot);
+
+    // Movement component
+    AFRAME.registerComponent('thumbstick-move', {
+      init: function() {
+        this.el.addEventListener('thumbstickmoved', (e) => {
+          const move = e.detail;
+          rig.object3D.position.x += move.x * 0.15;
+          rig.object3D.position.z -= move.y * 0.15;
+        });
+      }
+    });
+
+    // Main game loop
+    let gameLoopId = setInterval(() => {
+      if (gameState.isGameOver || !gameState.gameStarted) return;
+
+      const now = Date.now();
+      
+      // Zombie AI
+      for (let i = gameState.zombies.length - 1; i >= 0; i--) {
+        const zombie = gameState.zombies[i];
+        const zombiePos = zombie.object3D.position;
+        const rigPos = rig.object3D.position;
+        
+        const dx = rigPos.x - zombiePos.x;
+        const dz = rigPos.z - zombiePos.z;
+        const dist = Math.sqrt(dx * dx + dz * dz);
+
+        // Move toward player
+        if (dist > 1.5) {
+          zombiePos.x += (dx / dist) * zombie.zombieData.speed;
+          zombiePos.z += (dz / dist) * zombie.zombieData.speed;
+          zombie.setAttribute('position', `${zombiePos.x} ${zombiePos.y} ${zombiePos.z}`);
+        }
+
+        // Attack player
+        if (dist < 1.5) {
+          const timeSinceLastAttack = now - zombie.zombieData.lastAttackTime;
+          if (timeSinceLastAttack > zombie.zombieData.attackCooldown) {
+            gameState.health -= 10;
+            zombie.zombieData.lastAttackTime = now;
+            updateHUD();
+
+            if (gameState.health <= 0) {
+              gameOver();
+            }
+          }
+        }
+
+        // Remove zombies that fell off map
+        if (Math.abs(zombiePos.x) > 60 || Math.abs(zombiePos.z) > 60) {
+          scene.removeChild(zombie);
+          gameState.zombies.splice(i, 1);
+          updateZombieCount();
+        }
+      }
+    }, 30);
+
+    // Start game when scene is ready
+    if (scene.hasLoaded) {
+      gameState.gameStarted = true;
+      spawnWave();
+      updateHUD();
+    } else {
+      scene.addEventListener('loaded', () => {
+        gameState.gameStarted = true;
+        spawnWave();
+        updateHUD();
+      });
+    }
+
+    // Navigation functions
+    function confirmExit() {
+      if (confirm('Exit game? You will lose your progress.')) {
+        goToMenu();
+      }
+    }
+
+    function goToMenu() {
+      window.location.href = 'menu.html';
+    }
+  </script>
+
+</body>
+</html>
