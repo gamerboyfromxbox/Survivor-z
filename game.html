@@ -133,14 +133,39 @@
       <a-entity id="rightHand" oculus-touch-controls="hand: right" raycaster="objects: .zombie" line="color: #0f0">
         <!-- Gun Model -->
         <a-entity id="gunModel" position="0 0 0">
-          <!-- Gun Barrel -->
-          <a-box geometry="width: 0.03; height: 0.03; depth: 0.2" material="color: #333333; metalness: 0.9" position="0 0 -0.1"></a-box>
-          <!-- Gun Body -->
-          <a-box geometry="width: 0.08; height: 0.1; depth: 0.15" material="color: #1a1a1a; metalness: 0.7" position="0 0 0"></a-box>
-          <!-- Gun Grip -->
-          <a-box geometry="width: 0.06; height: 0.15; depth: 0.05" material="color: #2a2a2a" position="0 -0.08 0.02"></a-box>
-          <!-- Gun Sight -->
-          <a-box geometry="width: 0.02; height: 0.06; depth: 0.02" material="color: #55ff55; emissive: #55ff55" position="0 0.08 -0.05"></a-box>
+          <!-- Gun Barrel (long, metallic) -->
+          <a-cylinder geometry="radius: 0.015; height: 0.25" material="color: #2a2a2a; metalness: 0.95; roughness: 0.1" position="0 0 -0.125" rotation="90 0 0"></a-cylinder>
+          
+          <!-- Gun Body/Receiver (main housing) -->
+          <a-box geometry="width: 0.06; height: 0.12; depth: 0.18" material="color: #1a1a1a; metalness: 0.8; roughness: 0.2" position="0 0 0"></a-box>
+          
+          <!-- Slide (top part) -->
+          <a-box geometry="width: 0.065; height: 0.04; depth: 0.16" material="color: #0a0a0a; metalness: 0.9; roughness: 0.15" position="0 0.05 0"></a-box>
+          
+          <!-- Trigger Guard -->
+          <a-torus geometry="radius: 0.025; radius-tubular: 0.008" material="color: #333333; metalness: 0.7" position="0 -0.02 0.03" rotation="90 0 0"></a-torus>
+          
+          <!-- Magazine (dark brown/tactical) -->
+          <a-box geometry="width: 0.035; height: 0.16; depth: 0.065" material="color: #3a2a1a; metalness: 0.5" position="0 -0.06 0.01"></a-box>
+          
+          <!-- Magazine Details (ridges) -->
+          <a-box geometry="width: 0.04; height: 0.14; depth: 0.007" material="color: #2a1a0a; metalness: 0.6" position="0 -0.06 0.038"></a-box>
+          
+          <!-- Grip (textured handle) -->
+          <a-box geometry="width: 0.055; height: 0.18; depth: 0.05" material="color: #1a1a1a; metalness: 0.4; roughness: 0.6" position="0 -0.09 0.025"></a-box>
+          
+          <!-- Grip Texture Pattern -->
+          <a-box geometry="width: 0.052; height: 0.16; depth: 0.03" material="color: #0a0a0a; metalness: 0.3" position="0 -0.08 0.04"></a-box>
+          
+          <!-- Sight (glowing reticle) -->
+          <a-box geometry="width: 0.02; height: 0.08; depth: 0.02" material="color: #00ff00; emissive: #00ff00; emissiveIntensity: 0.8" position="0 0.08 -0.05"></a-box>
+          
+          <!-- Muzzle Brake -->
+          <a-cylinder geometry="radius: 0.02; height: 0.04" material="color: #2a2a2a; metalness: 0.8" position="0 0 -0.16" rotation="90 0 0"></a-cylinder>
+          
+          <!-- Muzzle Flash (hidden, visible on shoot) -->
+          <a-sphere id="gunMuzzleFlash" geometry="radius: 0.018" material="color: #ffaa00; emissive: #ffff00; emissiveIntensity: 1; opacity: 0" position="0 0 -0.18" visible="false"></a-sphere>
+          
           <!-- Ammo Display (back of gun) -->
           <a-text id="gunAmmoDisplay" value="30/30" align="center" anchor="center" position="0 0 0.08" scale="0.3 0.3 0.3" color="#00ff00" font="https://cdn.jsdelivr.net/npm/three@r127/examples/fonts/helvetiker_regular.typeface.json"></a-text>
         </a-entity>
@@ -412,6 +437,7 @@
     const leftHand = document.querySelector('#leftHand');
     const gunModel = document.querySelector('#gunModel');
     const gunAmmoDisplay = document.querySelector('#gunAmmoDisplay');
+    const gunMuzzleFlash = document.querySelector('#gunMuzzleFlash');
     const vrHealthBar = document.querySelector('#vrHealthBar');
     const vrHealthBarFill = document.querySelector('#vrHealthBarFill');
     const hud = {
@@ -564,6 +590,9 @@
 
       gameState.lastShotTime = now;
       weapon.ammo--;
+      
+      // Trigger visual/haptic feedback (recoil + muzzle flash)
+      triggerGunFeedback();
 
       const raycaster = new THREE.Raycaster();
       raycaster.setFromCamera(new THREE.Vector2(0, 0), camera.object3D);
@@ -620,6 +649,34 @@
         else if (weapon.ammo < weapon.maxAmmo * 0.5) ammoColor = '#ffaa00';
         
         gunAmmoDisplay.setAttribute('color', ammoColor);
+      }
+    }
+
+    // Trigger gun recoil and muzzle flash on shoot
+    function triggerGunFeedback() {
+      // Recoil animation - gun kicks back
+      if (gunModel) {
+        const originalPos = gunModel.getAttribute('position');
+        gunModel.setAttribute('position', `${originalPos.x} ${originalPos.y} ${originalPos.z + 0.008}`);
+        
+        setTimeout(() => {
+          gunModel.setAttribute('position', originalPos);
+        }, 50);
+      }
+      
+      // Muzzle flash
+      if (gunMuzzleFlash) {
+        gunMuzzleFlash.setAttribute('visible', 'true');
+        gunMuzzleFlash.setAttribute('material', 'opacity: 0.8');
+        
+        setTimeout(() => {
+          gunMuzzleFlash.setAttribute('material', 'opacity: 0.4');
+        }, 25);
+        
+        setTimeout(() => {
+          gunMuzzleFlash.setAttribute('visible', 'false');
+          gunMuzzleFlash.setAttribute('material', 'opacity: 0');
+        }, 75);
       }
     }
 
