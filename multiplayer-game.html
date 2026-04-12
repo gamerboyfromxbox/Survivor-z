@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Survivor-z - Multiplayer Zombie Game</title>
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aframe-physics-system@4.0.1/dist/aframe-physics-system.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      font-family: monospace;
+    }
+    a-scene {
+      width: 100%;
+      height: 100%;
+    }
+    #hud {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+      color: #0f0;
+      font-family: monospace;
+      font-size: 16px;
+      text-shadow: 0 0 10px #0f0;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 12px;
+      border: 2px solid #0f0;
+      border-radius: 5px;
+      min-width: 180px;
+    }
+    #hud div {
+      margin: 3px 0;
+      font-size: 14px;
+    }
+    #hud span {
+      color: #0f0;
+      font-weight: bold;
+    }
+    #serverInfo {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      color: #0f0;
+      font-family: monospace;
+      font-size: 14px;
+      text-shadow: 0 0 10px #0f0;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 12px;
+      border: 2px solid #00ff00;
+      border-radius: 5px;
+      text-align: right;
+      max-width: 220px;
+    }
+    #playerList {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      z-index: 100;
+      color: #0f0;
+      font-family: monospace;
+      font-size: 13px;
+      text-shadow: 0 0 10px #0f0;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 10px;
+      border: 2px solid #0f0;
+      border-radius: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .player-entry {
+      margin: 3px 0;
+      padding: 2px;
+      border-bottom: 1px solid rgba(0, 255, 0, 0.3);
+    }
+    .player-entry:last-child {
+      border-bottom: none;
+    }
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 50;
+      color: #0f0;
+      font-size: 28px;
+      text-shadow: 0 0 10px #0f0;
+      user-select: none;
+      pointer-events: none;
+    }
+    #gameOverScreen {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 200;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.95), rgba(10, 10, 10, 0.95));
+      padding: 40px;
+      text-align: center;
+      border: 3px solid #0f0;
+      color: #0f0;
+      font-family: monospace;
+      min-width: 350px;
+      border-radius: 10px;
+      box-shadow: 0 0 30px rgba(0, 255, 0, 0.5);
+    }
+    #gameOverScreen h1 {
+      font-size: 3rem;
+      margin: 0 0 20px 0;
+      text-shadow: 0 0 20px #0f0;
+    }
+    #gameOverScreen p {
+      font-size: 1.1rem;
+      margin: 12px 0;
+    }
+    #gameOverScreen .final-score {
+      font-size: 1.8rem;
+      color: #0a8f0a;
+      margin: 15px 0;
+    }
+    #menuButton {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 99;
+      padding: 8px 16px;
+      background: rgba(0, 255, 0, 0.1);
+      color: #0f0;
+      border: 2px solid #0f0;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: monospace;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+    #menuButton:hover {
+      background: rgba(0, 255, 0, 0.2);
+      box-shadow: 0 0 10px #0f0;
+    }
+    #connectionStatus {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 99;
+      padding: 8px 12px;
+      background: rgba(0, 0, 0, 0.8);
+      border: 2px solid #0f0;
+      border-radius: 5px;
+      color: #0f0;
+      font-size: 12px;
+      font-family: monospace;
+    }
+    #connectionStatus.connected {
+      border-color: #00ff00;
+    }
+    #connectionStatus.disconnected {
+      border-color: #ff0000;
+      color: #ff0000;
+    }
+  </style>
+</head>
+
+<body>
+  <a-scene physics="gravity: -9.8" vr-mode-ui="enabled: true" webxr="optionalFeatures: local-floor">
+
+    <!-- PLAYER RIG -->
+    <a-entity id="rig" position="0 0 0">
+      <!-- CAMERA (Fixed height) -->
+      <a-entity id="camera" camera look-controls position="0 1.6 0" 
+                data-aframe-inspector-original-position="0 1.6 0"></a-entity>
+      
+      <!-- LEFT CONTROLLER (MOVEMENT) -->
+      <a-entity id="leftHand" oculus-touch-controls="hand: left" thumbstick-move-fixed>
+        <a-entity id="leftHandModel" visible="false">
+          <a-box geometry="width: 0.08; height: 0.08; depth: 0.1" material="color: #ffcc99" position="0 0 0"></a-box>
+          <a-box geometry="width: 0.02; height: 0.02; depth: 0.12" material="color: #ffcc99" position="0.04 0 -0.08"></a-box>
+          <a-box geometry="width: 0.02; height: 0.02; depth: 0.1" material="color: #ffcc99" position="0 0 -0.08"></a-box>
+        </a-entity>
+      </a-entity>
+      
+      <!-- RIGHT CONTROLLER (SHOOTING) -->
+      <a-entity id="rightHand" oculus-touch-controls="hand: right" raycaster="objects: .zombie" line="color: #0f0">
+        <a-entity id="gunModel" position="0 0 0">
+          <a-cylinder geometry="radius: 0.015; height: 0.25" material="color: #2a2a2a; metalness: 0.95; roughness: 0.1" position="0 0 -0.125" rotation="90 0 0"></a-cylinder>
+          <a-box geometry="width: 0.06; height: 0.12; depth: 0.18" material="color: #1a1a1a; metalness: 0.8; roughness: 0.2" position="0 0 0"></a-box>
+          <a-box geometry="width: 0.065; height: 0.04; depth: 0.16" material="color: #0a0a0a; metalness: 0.9; roughness: 0.15" position="0 0.05 0"></a-box>
+          <a-text id="gunAmmoDisplay" value="30/30" align="center" anchor="center" position="0 0 0.08" scale="0.3 0.3 0.3" color="#00ff00" font="https://cdn.jsdelivr.net/npm/three@r127/examples/fonts/helvetiker_regular.typeface.json"></a-text>
+        </a-entity>
+        <a-sphere id="gunMuzzleFlash" geometry="radius: 0.018" material="color: #ffaa00; emissive: #ffff00; emissiveIntensity: 1; opacity: 0" position="0 0 -0.18" visible="false"></a-sphere>
+      </a-entity>
+
+      <!-- PLAYER HEALTH BAR (World Space) -->
+      <a-entity id="vrHealthBar" position="0 0.8 -0.6">
+        <a-plane geometry="width: 0.5; height: 0.08" material="color: #1a1a1a; opacity: 0.8" position="0 0 0"></a-plane>
+        <a-plane id="vrHealthBarFill" geometry="width: 0.5; height: 0.06" material="color: #00ff00; emissive: #00ff00" position="0 0 0.01"></a-plane>
+        <a-text value="HEALTH" align="center" position="0 0.06 0.02" scale="0.4 0.4 0.4" color="#00ff00"></a-text>
+      </a-entity>
+    </a-entity>
+
+    <!-- CONTAINER FOR OTHER PLAYERS -->
+    <a-entity id="playersContainer"></a-entity>
+
+    <!-- ENVIRONMENT -->
+    <a-plane rotation="-90 0 0" width="120" height="120" position="0 0 0" color="#1a1a1a" static-body></a-plane>
+    
+    <!-- ARENA BOUNDARIES -->
+    <a-box position="-60 5 0" width="2" height="15" depth="120" color="#444" static-body></a-box>
+    <a-box position="60 5 0" width="2" height="15" depth="120" color="#444" static-body></a-box>
+    <a-box position="0 5 -60" width="120" height="15" depth="2" color="#444" static-body></a-box>
+    <a-box position="0 5 60" width="120" height="15" depth="2" color="#444" static-body></a-box>
+
+    <!-- OBSTACLES -->
+    <a-box position="0 2 0" width="8" height="4" depth="8" color="#2a4a2a" static-body></a-box>
+    <a-box position="-35 2.5 -35" width="4" height="5" depth="4" color="#1a3a1a" static-body></a-box>
+    <a-box position="35 2.5 -35" width="4" height="5" depth="4" color="#1a3a1a" static-body></a-box>
+    <a-box position="-35 2.5 35" width="4" height="5" depth="4" color="#1a3a1a" static-body></a-box>
+    <a-box position="35 2.5 35" width="4" height="5" depth="4" color="#1a3a1a" static-body></a-box>
+
+    <!-- SKY -->
+    <a-sky color="#1a1a1a"></a-sky>
+
+    <!-- LIGHTING -->
+    <a-light type="ambient" intensity="0.6"></a-light>
+    <a-light type="directional" intensity="0.8" position="10 20 10"></a-light>
+
+  </a-scene>
+
+  <!-- MENU BUTTON -->
+  <button id="menuButton" onclick="confirmExit()">BACK TO MENU</button>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div>Health: <span id="health">100</span></div>
+    <div>Ammo: <span id="ammo">30</span></div>
+    <div>Gun: <span id="gun">Pistol</span></div>
+    <div>Kills: <span id="kills">0</span></div>
+    <div>Zombies: <span id="zombieCount">0</span></div>
+    <div>Wave: <span id="wave">1</span></div>
+  </div>
+
+  <!-- SERVER INFO -->
+  <div id="serverInfo" style="display: none;">
+    <div><strong>Server:</strong> <span id="serverName">-</span></div>
+    <div><strong>Players:</strong> <span id="playerCount">-</span></div>
+    <div><strong>Difficulty:</strong> <span id="difficulty">-</span></div>
+  </div>
+
+  <!-- PLAYER LIST -->
+  <div id="playerList" style="display: none;">
+    <div style="font-weight: bold; color: #00ff00; margin-bottom: 5px;">PLAYERS:</div>
+    <div id="playerListContent"></div>
+  </div>
+
+  <!-- CROSSHAIR -->
+  <div id="crosshair">+</div>
+
+  <!-- CONNECTION STATUS -->
+  <div id="connectionStatus" class="disconnected">⚪ OFFLINE</div>
+
+  <!-- GAME OVER SCREEN -->
+  <div id="gameOverScreen">
+    <h1>GAME OVER</h1>
+    <p>You survived for <span id="finalWaves">0</span> waves</p>
+    <div class="final-score">
+      Score: <span id="finalScore">0</span>
+    </div>
+    <p>Kills: <span id="finalKills">0</span></p>
+    <p style="margin-top: 20px; font-size: 0.9rem;">Click button below to return to menu</p>
+    <button onclick="goToMenu()" class="button" style="margin-top: 15px; padding: 8px 20px; background: rgba(0, 255, 0, 0.1); color: #0f0; border: 2px solid #0f0; border-radius: 5px; cursor: pointer; font-family: monospace;">BACK TO MENU</button>
+  </div>
+
+  <script>
+    // ===== MULTIPLAYER CONFIG =====
+    const MULTIPLAYER_SERVER = window.location.hostname === 'localhost' ? 'ws://localhost:3000' : `ws://${window.location.host}`;
+    
+    let ws = null;
+    let playerId = null;
+    let serverId = null;
+    let playerName = null;
+    let otherPlayers = new Map();
+
+    // ===== WEBSOCKET CONNECTION =====
+    function connectToMultiplayer() {
+      return new Promise((resolve) => {
+        try {
+          ws = new WebSocket(MULTIPLAYER_SERVER);
+          
+          ws.onopen = () => {
+            console.log('✓ Connected to multiplayer server');
+            updateConnectionStatus('connected', 'CONNECTED');
+            resolve(true);
+          };
+          
+          ws.onmessage = (event) => {
+            const message = JSON.parse(event.data);
+            handleServerMessage(message);
+          };
+          
+          ws.onerror = (error) => {
+            console.error('WebSocket error:', error);
+            updateConnectionStatus('disconnected', 'CONNECTION ERROR');
+          };
+          
+          ws.onclose = () => {
+            console.log('⚠️ Disconnected from multiplayer server');
+            updateConnectionStatus('disconnected', 'OFFLINE');
+          };
+        } catch (error) {
+          console.error('Failed to connect:', error);
+          updateConnectionStatus('disconnected', 'OFFLINE');
+          resolve(false);
+        }
+      });
+    }
+
+    function updateConnectionStatus(status, text) {
+      const el = document.querySelector('#connectionStatus');
+      el.className = status;
+      el.textContent = (status === 'connected' ? '🟢' : '🔴') + ' ' + text;
+    }
+
+    // ===== HANDLE SERVER MESSAGES =====
+    function handleServerMessage(message) {
+      switch (message.type) {
+        case 'join_success':
+          playerId = message.playerId;
+          serverId = message.serverId;
+          console.log(`✓ Joined server ${message.serverName}`);
+          document.querySelector('#serverName').textContent = message.serverName;
+          document.querySelector('#difficulty').textContent = message.difficulty.toUpperCase();
+          document.querySelector('#serverInfo').style.display = 'block';
+          document.querySelector('#playerList').style.display = 'block';
+          break;
+          
+        case 'server_state':
+          updatePlayersDisplay(message.server.players);
+          syncOtherPlayers(message.server.players);
+          document.querySelector('#playerCount').textContent = `${message.server.playerCount}/${message.server.maxPlayers}`;
+          break;
+          
+        case 'error':
+          console.error('Server error:', message.message);
+          alert('Error: ' + message.message);
+          break;
+      }
+    }
+
+    // ===== PLAYER BODY FACTORY =====
+    function createPlayerBody(playerData, isLocalPlayer = false) {
+      const container = document.createElement('a-entity');
+      container.id = `player_${playerData.id}`;
+      container.setAttribute('position', `${playerData.position.x} 0 ${playerData.position.z}`);
+
+      // Body
+      const body = document.createElement('a-box');
+      body.setAttribute('geometry', 'width: 0.3; height: 1.2; depth: 0.3');
+      body.setAttribute('material', isLocalPlayer ? 'color: #00aa00; emissive: #00ff00' : 'color: #0077ff; emissive: #0099ff');
+      body.setAttribute('position', '0 0.6 0');
+      container.appendChild(body);
+
+      // Arms
+      const leftArm = document.createElement('a-box');
+      leftArm.setAttribute('geometry', 'width: 0.1; height: 0.8; depth: 0.1');
+      leftArm.setAttribute('material', 'color: #ffcc99');
+      leftArm.setAttribute('position', '-0.2 0.8 0');
+      container.appendChild(leftArm);
+
+      const rightArm = document.createElement('a-box');
+      rightArm.setAttribute('geometry', 'width: 0.1; height: 0.8; depth: 0.1');
+      rightArm.setAttribute('material', 'color: #ffcc99');
+      rightArm.setAttribute('position', '0.2 0.8 0');
+      container.appendChild(rightArm);
+
+      // Legs
+      const leftLeg = document.createElement('a-box');
+      leftLeg.setAttribute('geometry', 'width: 0.1; height: 0.6; depth: 0.1');
+      leftLeg.setAttribute('material', 'color: #333333');
+      leftLeg.setAttribute('position', '-0.1 0.3 0');
+      container.appendChild(leftLeg);
+
+      const rightLeg = document.createElement('a-box');
+      rightLeg.setAttribute('geometry', 'width: 0.1; height: 0.6; depth: 0.1');
+      rightLeg.setAttribute('material', 'color: #333333');
+      rightLeg.setAttribute('position', '0.1 0.3 0');
+      container.appendChild(rightLeg);
+
+      // Head
+      const head = document.createElement('a-sphere');
+      head.setAttribute('geometry', 'radius: 0.15');
+      head.setAttribute('material', isLocalPlayer ? 'color: #00aa00; emissive: #00ff00' : 'color: #0077ff; emissive: #0099ff');
+      head.setAttribute('position', '0 1.35 0');
+      container.appendChild(head);
+
+      // Name tag
+      const nameTag = document.createElement('a-text');
+      nameTag.setAttribute('value', playerData.name || 'Player');
+      nameTag.setAttribute('align', 'center');
+      nameTag.setAttribute('position', '0 1.7 0');
+      nameTag.setAttribute('scale', '0.3 0.3 0.3');
+      nameTag.setAttribute('color', isLocalPlayer ? '#00ff00' : '#00ccff');
+      nameTag.setAttribute('font', 'https://cdn.jsdelivr.net/npm/three@r127/examples/fonts/helvetiker_regular.typeface.json');
+      container.appendChild(nameTag);
+
+      // Health bar (above head)
+      const healthBg = document.createElement('a-plane');
+      healthBg.setAttribute('geometry', 'width: 0.4; height: 0.08');
+      healthBg.setAttribute('material', 'color: #1a1a1a; opacity: 0.8');
+      healthBg.setAttribute('position', '0 1.85 0.01');
+      container.appendChild(healthBg);
+
+      const healthFill = document.createElement('a-plane');
+      healthFill.id = `healthFill_${playerData.id}`;
+      healthFill.setAttribute('geometry', 'width: 0.4; height: 0.06');
+      healthFill.setAttribute('material', 'color: #00ff00; emissive: #00ff00');
+      healthFill.setAttribute('position', '0 1.85 0.02');
+      container.appendChild(healthFill);
+
+      // Kill count
+      const killTag = document.createElement('a-text');
+      killTag.id = `kills_${playerData.id}`;
+      killTag.setAttribute('value', `Kills: ${playerData.kills}`);
+      killTag.setAttribute('align', 'center');
+      killTag.setAttribute('position', '0 1.55 0');
+      killTag.setAttribute('scale', '0.25 0.25 0.25');
+      killTag.setAttribute('color', '#ffaa00');
+      killTag.setAttribute('font', 'https://cdn.jsdelivr.net/npm/three@r127/examples/fonts/helvetiker_regular.typeface.json');
+      container.appendChild(killTag);
+
+      return container;
+    }
+
+    // ===== SYNC OTHER PLAYERS =====
+    function syncOtherPlayers(players) {
+      const playersContainer = document.querySelector('#playersContainer');
+      
+      // Update existing players
+      players.forEach(playerData => {
+        if (playerData.id === playerId) return; // Skip self
+        
+        let playerEntity = document.querySelector(`#player_${playerData.id}`);
+        
+        if (!playerEntity) {
+          playerEntity = createPlayerBody(playerData);
+          playersContainer.appendChild(playerEntity);
+          otherPlayers.set(playerData.id, playerEntity);
+        }
+        
+        // Update position
+        playerEntity.setAttribute('position', `${playerData.position.x} 0 ${playerData.position.z}`);
+        
+        // Update health bar
+        const healthBar = playersContainer.querySelector(`#healthFill_${playerData.id}`);
+        if (healthBar) {
+          const health = Math.max(0, playerData.health || 0);
+          const maxHealth = 100;
+          const barWidth = 0.4 * (health / maxHealth);
+          const barX = (0.4 - barWidth) / 2 - 0.2;
+          healthBar.setAttribute('geometry', `width: ${Math.max(0, barWidth)}; height: 0.06`);
+          healthBar.setAttribute('position', `${barX} 1.85 0.02`);
+          
+          let barColor = '#00ff00';
+          if (health < 50) barColor = '#ffaa00';
+          if (health < 25) barColor = '#ff0000';
+          healthBar.setAttribute('material', `color: ${barColor}; emissive: ${barColor}`);
+        }
+        
+        // Update kills
+        const killsTag = playersContainer.querySelector(`#kills_${playerData.id}`);
+        if (killsTag) {
+          killsTag.setAttribute('value', `Kills: ${playerData.kills}`);
+        }
+      });
+      
+      // Remove players that left
+      otherPlayers.forEach((entity, pId) => {
+        if (!players.find(p => p.id === pId && p.id !== playerId)) {
+          entity.remove();
+          otherPlayers.delete(pId);
+        }
+      });
+    }
+
+    // ===== UPDATE PLAYERS DISPLAY =====
+    function updatePlayersDisplay(players) {
+      const listContent = document.querySelector('#playerListContent');
+      listContent.innerHTML = '';
+      
+      players.slice(0, 8).forEach(player => {
+        const entry = document.createElement('div');
+        entry.className = 'player-entry';
+        entry.innerHTML = `<strong>${player.name}</strong> K:${player.kills} H:${player.health}`;
+        listContent.appendChild(entry);
+      });
+    }
+
+    // ===== WEAPON TYPES =====
+    const weapons = {
+      pistol: { name: 'Pistol', damage: 25, ammo: 30, maxAmmo: 30, fireRate: 100, range: 50 },
+      rifle: { name: 'Rifle', damage: 50, ammo: 60, maxAmmo: 60, fireRate: 60, range: 100 },
+      shotgun: { name: 'Shotgun', damage: 100, ammo: 20, maxAmmo: 20, fireRate: 500, range: 20 }
+    };
+
+    const gameState = {
+      health: 100,
+      maxHealth: 100,
+      kills: 0,
+      wave: 1,
+      zombies: [],
+      items: [],
+      chests: [],
+      isGameOver: false,
+      gameStarted: false,
+      currentWeapon: 'pistol',
+      weapons: {
+        pistol: { ...weapons.pistol },
+        rifle: { ...weapons.rifle },
+        shotgun: { ...weapons.shotgun }
+      },
+      lastShotTime: 0,
+      lastUpdateTime: 0
+    };
+
+    const scene = document.querySelector('a-scene');
+    const rig = document.querySelector('#rig');
+    const camera = document.querySelector('#camera');
+    const rightHand = document.querySelector('#rightHand');
+    const leftHand = document.querySelector('#leftHand');
+    const gunModel = document.querySelector('#gunModel');
+    const gunAmmoDisplay = document.querySelector('#gunAmmoDisplay');
+    const gunMuzzleFlash = document.querySelector('#gunMuzzleFlash');
+    const vrHealthBar = document.querySelector('#vrHealthBar');
+    const vrHealthBarFill = document.querySelector('#vrHealthBarFill');
+
+    const hud = {
+      health: document.querySelector('#health'),
+      ammo: document.querySelector('#ammo'),
+      gun: document.querySelector('#gun'),
+      kills: document.querySelector('#kills'),
+      zombieCount: document.querySelector('#zombieCount'),
+      wave: document.querySelector('#wave')
+    };
+
+    // ===== FIXED THUMBSTICK MOVEMENT =====
+    AFRAME.registerComponent('thumbstick-move-fixed', {
+      init: function() {
+        const self = this;
+        let thumbstickX = 0;
+        let thumbstickY = 0;
+        
+        this.el.addEventListener('thumbstickmoved', (e) => {
+          thumbstickX = e.detail.x;
+          thumbstickY = e.detail.y;
+        });
+
+        this.el.addEventListener('thumbstickend', () => {
+          thumbstickX = 0;
+          thumbstickY = 0;
+        });
+
+        // Continuous movement update in game loop
+        this.tick = function() {
+          if (Math.abs(thumbstickX) > 0.1 || Math.abs(thumbstickY) > 0.1) {
+            const cameraDirection = new THREE.Vector3(0, 0, -1);
+            cameraDirection.applyQuaternion(camera.object3D.quaternion);
+            
+            const cameraRight = new THREE.Vector3(1, 0, 0);
+            cameraRight.applyQuaternion(camera.object3D.quaternion);
+            
+            cameraDirection.y = 0;
+            cameraRight.y = 0;
+            cameraDirection.normalize();
+            cameraRight.normalize();
+            
+            const speed = 0.15;
+            const moveVector = new THREE.Vector3();
+            moveVector.addScaledVector(cameraDirection, thumbstickY * speed);
+            moveVector.addScaledVector(cameraRight, thumbstickX * speed);
+            
+            rig.object3D.position.x += moveVector.x;
+            rig.object3D.position.z += moveVector.z;
+          }
+        };
+      }
+    });
+
+    // ===== ZOMBIE CREATION =====
+    function createZombie() {
+      const angle = Math.random() * Math.PI * 2;
+      const distance = 25 + Math.random() * 15;
+      const x = Math.cos(angle) * distance;
+      const z = Math.sin(angle) * distance;
+
+      const zombie = document.createElement('a-entity');
+      zombie.setAttribute('class', 'zombie');
+      zombie.setAttribute('position', `${x} 0 ${z}`);
+
+      for (let vx = -1; vx <= 1; vx++) {
+        for (let vz = -1; vz <= 1; vz++) {
+          const voxel = document.createElement('a-entity');
+          voxel.setAttribute('geometry', 'primitive: box; width: 0.25; height: 0.25; depth: 0.25');
+          voxel.setAttribute('material', 'color: #2a5a2a');
+          voxel.setAttribute('position', `${vx * 0.25} 1.2 ${vz * 0.25}`);
+          zombie.appendChild(voxel);
+        }
+      }
+
+      const leftEye = document.createElement('a-entity');
+      leftEye.setAttribute('geometry', 'primitive: box; width: 0.15; height: 0.15; depth: 0.1');
+      leftEye.setAttribute('material', 'color: #ff0000; emissive: #ff0000; emissiveIntensity: 0.8');
+      leftEye.setAttribute('position', '-0.15 1.3 0.15');
+      zombie.appendChild(leftEye);
+
+      const rightEye = document.createElement('a-entity');
+      rightEye.setAttribute('geometry', 'primitive: box; width: 0.15; height: 0.15; depth: 0.1');
+      rightEye.setAttribute('material', 'color: #ff0000; emissive: #ff0000; emissiveIntensity: 0.8');
+      rightEye.setAttribute('position', '0.15 1.3 0.15');
+      zombie.appendChild(rightEye);
+
+      for (let vx = -1; vx <= 1; vx++) {
+        for (let vz = -1; vz <= 1; vz++) {
+          for (let vy = 0; vy < 3; vy++) {
+            const voxel = document.createElement('a-entity');
+            voxel.setAttribute('geometry', 'primitive: box; width: 0.25; height: 0.25; depth: 0.25');
+            voxel.setAttribute('material', 'color: #1a4a1a');
+            voxel.setAttribute('position', `${vx * 0.25} ${0.3 + vy * 0.25} ${vz * 0.25}`);
+            zombie.appendChild(voxel);
+          }
+        }
+      }
+
+      for (let vy = 0; vy < 3; vy++) {
+        const armVoxel = document.createElement('a-entity');
+        armVoxel.setAttribute('geometry', 'primitive: box; width: 0.2; height: 0.25; depth: 0.2');
+        armVoxel.setAttribute('material', 'color: #1a4a1a');
+        armVoxel.setAttribute('position', `-0.45 ${0.8 - vy * 0.25} 0`);
+        zombie.appendChild(armVoxel);
+      }
+
+      for (let vy = 0; vy < 3; vy++) {
+        const armVoxel = document.createElement('a-entity');
+        armVoxel.setAttribute('geometry', 'primitive: box; width: 0.2; height: 0.25; depth: 0.2');
+        armVoxel.setAttribute('material', 'color: #1a4a1a');
+        armVoxel.setAttribute('position', `0.45 ${0.8 - vy * 0.25} 0`);
+        zombie.appendChild(armVoxel);
+      }
+
+      for (let vy = 0; vy < 2; vy++) {
+        const legVoxel = document.createElement('a-entity');
+        legVoxel.setAttribute('geometry', 'primitive: box; width: 0.2; height: 0.25; depth: 0.2');
+        legVoxel.setAttribute('material', 'color: #0f3f0f');
+        legVoxel.setAttribute('position', `-0.15 ${0.2 - vy * 0.25} 0`);
+        zombie.appendChild(legVoxel);
+      }
+
+      for (let vy = 0; vy < 2; vy++) {
+        const legVoxel = document.createElement('a-entity');
+        legVoxel.setAttribute('geometry', 'primitive: box; width: 0.2; height: 0.25; depth: 0.2');
+        legVoxel.setAttribute('material', 'color: #0f3f0f');
+        legVoxel.setAttribute('position', `0.15 ${0.2 - vy * 0.25} 0`);
+        zombie.appendChild(legVoxel);
+      }
+
+      zombie.zombieData = {
+        health: 100,
+        speed: Math.random() * 0.02 + 0.03,
+        lastAttackTime: 0,
+        attackCooldown: 1000 + Math.random() * 500
+      };
+
+      scene.appendChild(zombie);
+      gameState.zombies.push(zombie);
+      updateZombieCount();
+    }
+
+    // ===== UPDATE HUD =====
+    function updateHUD() {
+      const weapon = gameState.weapons[gameState.currentWeapon];
+      hud.health.innerText = gameState.health;
+      hud.ammo.innerText = weapon.ammo;
+      hud.gun.innerText = weapon.name;
+      hud.kills.innerText = gameState.kills;
+      hud.wave.innerText = gameState.wave;
+    }
+
+    function updateZombieCount() {
+      hud.zombieCount.innerText = gameState.zombies.length;
+    }
+
+    // ===== SPAWN WAVE =====
+    function spawnWave() {
+      const zombiesToSpawn = 3 + gameState.wave * 2;
+      for (let i = 0; i < zombiesToSpawn; i++) {
+        setTimeout(() => createZombie(), i * 300);
+      }
+    }
+
+    // ===== GAME OVER =====
+    function gameOver() {
+      gameState.isGameOver = true;
+      document.querySelector('#gameOverScreen').style.display = 'block';
+      document.querySelector('#finalScore').innerText = gameState.kills * 100;
+      document.querySelector('#finalKills').innerText = gameState.kills;
+      document.querySelector('#finalWaves').innerText = gameState.wave;
+      
+      if (ws && playerId) {
+        ws.send(JSON.stringify({
+          type: 'game_over',
+          playerId: playerId
+        }));
+      }
+    }
+
+    // ===== SHOOT FUNCTION =====
+    function shoot() {
+      if (gameState.isGameOver || !gameState.gameStarted) return;
+
+      const weapon = gameState.weapons[gameState.currentWeapon];
+      const now = Date.now();
+
+      if (now - gameState.lastShotTime < weapon.fireRate) return;
+      if (weapon.ammo <= 0) return;
+
+      gameState.lastShotTime = now;
+      weapon.ammo--;
+      triggerGunFeedback();
+
+      const raycaster = new THREE.Raycaster();
+      raycaster.setFromCamera(new THREE.Vector2(0, 0), camera.object3D);
+
+      const hitsInRange = [];
+      for (let i = 0; i < gameState.zombies.length; i++) {
+        const zombie = gameState.zombies[i];
+        const distance = raycaster.ray.distanceToPoint(zombie.object3D.position);
+        if (distance < weapon.range) {
+          hitsInRange.push({ zombie, distance, index: i });
+        }
+      }
+
+      hitsInRange.sort((a, b) => a.distance - b.distance);
+
+      const shotgunSpread = gameState.currentWeapon === 'shotgun' ? 3 : 1;
+      for (let i = 0; i < Math.min(shotgunSpread, hitsInRange.length); i++) {
+        const { zombie, index } = hitsInRange[i];
+        zombie.zombieData.health -= weapon.damage;
+
+        if (zombie.zombieData.health <= 0) {
+          scene.removeChild(zombie);
+          gameState.zombies.splice(index, 1);
+          gameState.kills++;
+          updateHUD();
+          updateZombieCount();
+
+          // Send kill update to server
+          if (ws && playerId) {
+            ws.send(JSON.stringify({
+              type: 'player_shot',
+              playerId: playerId,
+              kills: gameState.kills
+            }));
+          }
+
+          if (gameState.zombies.length === 0) {
+            gameState.wave++;
+            setTimeout(spawnWave, 2000);
+            
+            if (ws && playerId) {
+              ws.send(JSON.stringify({
+                type: 'wave_complete',
+                playerId: playerId,
+                wave: gameState.wave
+              }));
+            }
+          }
+        } else {
+          break;
+        }
+      }
+
+      updateHUD();
+      updateGunAmmoDisplay();
+    }
+
+    // ===== GUN FEEDBACK =====
+    function updateGunAmmoDisplay() {
+      if (gunAmmoDisplay) {
+        const weapon = gameState.weapons[gameState.currentWeapon];
+        gunAmmoDisplay.setAttribute('value', `${weapon.ammo}/${weapon.maxAmmo}`);
+        let ammoColor = '#00ff00';
+        if (weapon.ammo < weapon.maxAmmo * 0.25) ammoColor = '#ff0000';
+        else if (weapon.ammo < weapon.maxAmmo * 0.5) ammoColor = '#ffaa00';
+        gunAmmoDisplay.setAttribute('color', ammoColor);
+      }
+    }
+
+    function triggerGunFeedback() {
+      if (gunModel) {
+        const originalPos = gunModel.getAttribute('position');
+        gunModel.setAttribute('position', `${originalPos.x} ${originalPos.y} ${originalPos.z + 0.008}`);
+        setTimeout(() => {
+          gunModel.setAttribute('position', originalPos);
+        }, 50);
+      }
+      
+      if (gunMuzzleFlash) {
+        gunMuzzleFlash.setAttribute('visible', 'true');
+        gunMuzzleFlash.setAttribute('material', 'opacity: 0.8');
+        setTimeout(() => {
+          gunMuzzleFlash.setAttribute('material', 'opacity: 0.4');
+        }, 25);
+        setTimeout(() => {
+          gunMuzzleFlash.setAttribute('visible', 'false');
+          gunMuzzleFlash.setAttribute('material', 'opacity: 0');
+        }, 75);
+      }
+    }
+
+    // ===== INPUT HANDLING =====
+    document.addEventListener('click', shoot);
+    rightHand.addEventListener('triggerdown', shoot);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '1') gameState.currentWeapon = 'pistol';
+      if (e.key === '2') gameState.currentWeapon = 'rifle';
+      if (e.key === '3') gameState.currentWeapon = 'shotgun';
+      if (e.key === 'r' || e.key === 'R') {
+        gameState.weapons[gameState.currentWeapon].ammo = gameState.weapons[gameState.currentWeapon].maxAmmo;
+      }
+      updateHUD();
+      updateGunAmmoDisplay();
+    });
+
+    // ===== UPDATE VR HEALTH BAR =====
+    function updateVRHealthBar() {
+      if (vrHealthBarFill) {
+        const healthPercent = Math.max(0, gameState.health / gameState.maxHealth);
+        const barWidth = 0.5 * healthPercent;
+        const barX = (0.5 - barWidth) / 2 - 0.25;
+        
+        vrHealthBarFill.setAttribute('geometry', `width: ${Math.max(0, barWidth)}; height: 0.06`);
+        vrHealthBarFill.setAttribute('position', `${barX} 0 0.01`);
+        
+        let barColor = '#00ff00';
+        if (healthPercent < 0.5) barColor = '#ffaa00';
+        if (healthPercent < 0.25) barColor = '#ff0000';
+        
+        vrHealthBarFill.setAttribute('material', `color: ${barColor}; emissive: ${barColor}`);
+      }
+    }
+
+    // ===== MAIN GAME LOOP =====
+    let gameLoopId = setInterval(() => {
+      if (gameState.isGameOver || !gameState.gameStarted) return;
+
+      const now = Date.now();
+
+      // Zombie AI
+      for (let i = gameState.zombies.length - 1; i >= 0; i--) {
+        const zombie = gameState.zombies[i];
+        const zombiePos = zombie.object3D.position;
+        const rigPos = rig.object3D.position;
+        
+        const dx = rigPos.x - zombiePos.x;
+        const dz = rigPos.z - zombiePos.z;
+        const dist = Math.sqrt(dx * dx + dz * dz);
+
+        if (dist > 1.5) {
+          zombiePos.x += (dx / dist) * zombie.zombieData.speed;
+          zombiePos.z += (dz / dist) * zombie.zombieData.speed;
+          zombie.setAttribute('position', `${zombiePos.x} ${zombiePos.y} ${zombiePos.z}`);
+          zombie.object3D.lookAt(rigPos);
+        }
+
+        if (dist < 1.5) {
+          zombie.object3D.lookAt(rigPos);
+          const timeSinceLastAttack = now - zombie.zombieData.lastAttackTime;
+          if (timeSinceLastAttack > zombie.zombieData.attackCooldown) {
+            gameState.health -= 10;
+            zombie.zombieData.lastAttackTime = now;
+            updateHUD();
+
+            if (gameState.health <= 0) {
+              gameOver();
+            }
+          }
+        }
+
+        if (Math.abs(zombiePos.x) > 60 || Math.abs(zombiePos.z) > 60) {
+          scene.removeChild(zombie);
+          gameState.zombies.splice(i, 1);
+          updateZombieCount();
+        }
+      }
+
+      // Update gun rotation
+      if (gunModel && camera) {
+        gunModel.object3D.quaternion.copy(camera.object3D.quaternion);
+      }
+
+      updateVRHealthBar();
+
+      // Send player state every 200ms
+      if (now - gameState.lastUpdateTime > 200 && ws && playerId) {
+        ws.send(JSON.stringify({
+          type: 'player_update',
+          playerId: playerId,
+          state: {
+            position: {
+              x: rig.object3D.position.x,
+              y: rig.object3D.position.y,
+              z: rig.object3D.position.z
+            },
+            rotation: {
+              x: camera.object3D.rotation.x,
+              y: camera.object3D.rotation.y,
+              z: camera.object3D.rotation.z
+            },
+            health: gameState.health,
+            kills: gameState.kills,
+            weapon: gameState.currentWeapon,
+            ammo: gameState.weapons[gameState.currentWeapon].ammo,
+            isAlive: gameState.health > 0
+          }
+        }));
+        gameState.lastUpdateTime = now;
+      }
+    }, 30);
+
+    // ===== GET SERVER FROM URL =====
+    function getServerFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('server');
+    }
+
+    // ===== NAVIGATION FUNCTIONS =====
+    function confirmExit() {
+      if (confirm('Exit game? You will lose your progress.')) {
+        goToMenu();
+      }
+    }
+
+    function goToMenu() {
+      window.location.href = 'menu.html';
+    }
+
+    // ===== START GAME =====
+    async function startGame() {
+      const serverId = getServerFromURL();
+      playerName = localStorage.getItem('playerName') || `Player${Math.floor(Math.random() * 10000)}`;
+
+      if (!serverId) {
+        alert('No server selected. Returning to menu.');
+        goToMenu();
+        return;
+      }
+
+      // Connect to multiplayer
+      const connected = await connectToMultiplayer();
+      
+      if (connected && ws && serverId) {
+        ws.send(JSON.stringify({
+          type: 'join_server',
+          serverId: serverId,
+          playerName: playerName
+        }));
+      }
+
+      if (scene.hasLoaded) {
+        gameState.gameStarted = true;
+        spawnWave();
+        updateHUD();
+        updateGunAmmoDisplay();
+      } else {
+        scene.addEventListener('loaded', () => {
+          gameState.gameStarted = true;
+          spawnWave();
+          updateHUD();
+          updateGunAmmoDisplay();
+        });
+      }
+    }
+
+    // Start game on load
+    if (scene.hasLoaded) {
+      startGame();
+    } else {
+      scene.addEventListener('loaded', startGame);
+    }
+  </script>
+
+</body>
+</html>

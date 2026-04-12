@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Survivor-z - Multiplayer Hub</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    #authContainer {
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .auth-section {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 255, 0, 0.05);
+      border: 1px solid #0f0;
+      border-radius: 5px;
+      margin-bottom: 30px;
+    }
+
+    #playerNameInput {
+      padding: 8px 12px;
+      background: #0a0a0a;
+      color: #0f0;
+      border: 1px solid #0f0;
+      border-radius: 3px;
+      font-family: monospace;
+      width: 150px;
+    }
+
+    #playerNameInput:focus {
+      outline: none;
+      box-shadow: 0 0 10px #0f0;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 30px 0;
+    }
+
+    .mode-card {
+      background: rgba(0, 255, 0, 0.05);
+      border: 2px solid #0f0;
+      padding: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+
+    .mode-card:hover {
+      background: rgba(0, 255, 0, 0.1);
+      box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+      transform: translateY(-5px);
+    }
+
+    .mode-card.selected {
+      background: rgba(0, 255, 0, 0.2);
+      box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+    }
+
+    .mode-icon {
+      font-size: 3rem;
+      margin-bottom: 15px;
+    }
+
+    .mode-card h2 {
+      color: #0f0;
+      margin-bottom: 10px;
+      font-size: 1.5rem;
+    }
+
+    .mode-card p {
+      opacity: 0.7;
+      font-size: 0.9rem;
+    }
+
+    .panel-section {
+      margin-top: 30px;
+      padding: 20px;
+      border: 1px solid #0f0;
+      border-radius: 5px;
+      background: rgba(0, 255, 0, 0.02);
+      display: none;
+    }
+
+    .panel-section.active {
+      display: block;
+    }
+
+    .form-group {
+      margin: 20px 0;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #0f0;
+      font-weight: bold;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      background: #0a0a0a;
+      color: #0f0;
+      border: 1px solid #0f0;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      box-shadow: 0 0 10px #0f0;
+    }
+
+    .server-list {
+      max-height: 400px;
+      overflow-y: auto;
+      margin: 15px 0;
+    }
+
+    .server-card {
+      background: rgba(0, 255, 0, 0.05);
+      border: 1px solid #0f0;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .server-card:hover {
+      background: rgba(0, 255, 0, 0.1);
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+    }
+
+    .server-card.selected {
+      background: rgba(0, 255, 0, 0.2);
+      box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+      border-color: #00ff00;
+    }
+
+    .loading {
+      text-align: center;
+      color: #ffaa00;
+      padding: 20px;
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #00ff00;
+      margin-right: 5px;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    #serverCode {
+      background: #0a0a0a;
+      padding: 15px;
+      border: 2px solid #ffaa00;
+      border-radius: 5px;
+      text-align: center;
+      margin: 20px 0;
+      font-family: monospace;
+      font-weight: bold;
+      color: #ffaa00;
+      font-size: 1.2rem;
+      display: none;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .button-group .button {
+      flex: 1;
+      min-width: 120px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>█▀ █   █   █ █ █ ▀█▀ ▄▀▄ █▀  ▀▌█</h1>
+      <h1 style="font-size: 3rem; margin-top: -10px;">SURVIVOR-Z</h1>
+      <p class="subtitle">🌐 Multiplayer Hub - REAL SERVERS</p>
+    </header>
+
+    <div class="panel">
+      <!-- Player Name Setup -->
+      <div class="auth-section">
+        <label for="playerNameInput" style="color: #0f0;">👤 Your Name:</label>
+        <input type="text" id="playerNameInput" placeholder="Enter your name" maxlength="16" value="">
+        <span style="color: #0f0;">|</span>
+        <button class="button" onclick="saveName()" style="min-width: 100px;">SAVE</button>
+        <span id="nameStatus" style="color: #0f0; margin-left: 10px;"></span>
+      </div>
+
+      <!-- Mode Selection -->
+      <h2 style="color: #0f0; text-align: center; margin-bottom: 20px;">🎮 Select Mode</h2>
+      
+      <div class="mode-grid">
+        <div class="mode-card" onclick="selectMode('host')">
+          <div class="mode-icon">🏠</div>
+          <h2>HOST GAME</h2>
+          <p>Create a new multiplayer server</p>
+        </div>
+        <div class="mode-card" onclick="selectMode('join')">
+          <div class="mode-icon">🔍</div>
+          <h2>JOIN GAME</h2>
+          <p>Browse & join active servers</p>
+        </div>
+      </div>
+
+      <!-- HOST SECTION -->
+      <div id="hostSection" class="panel-section">
+        <h3 style="color: #0f0; margin-bottom: 20px;">➕ Create Server</h3>
+        
+        <div class="form-group">
+          <label>Server Name</label>
+          <input type="text" id="serverName" placeholder="My Awesome Game" maxlength="32">
+        </div>
+
+        <div class="form-group">
+          <label>Max Players</label>
+          <select id="maxPlayers">
+            <option value="2">2 Players</option>
+            <option value="4" selected>4 Players</option>
+            <option value="8">8 Players</option>
+            <option value="16">16 Players</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Difficulty</label>
+          <select id="difficulty">
+            <option value="easy">🟢 Easy</option>
+            <option value="normal" selected>🟡 Normal</option>
+            <option value="hard">🔴 Hard</option>
+            <option value="nightmare">💀 Nightmare</option>
+          </select>
+        </div>
+
+        <div id="serverCode"></div>
+
+        <div class="button-group">
+          <button class="button" onclick="hostGame()">HOST SERVER</button>
+          <button class="button secondary" onclick="goToMenu()">BACK</button>
+        </div>
+      </div>
+
+      <!-- JOIN SECTION -->
+      <div id="joinSection" class="panel-section">
+        <h3 style="color: #0f0; margin-bottom: 20px;">🔗 Available Servers</h3>
+        
+        <div style="margin-bottom: 15px;">
+          <button class="button secondary" onclick="refreshServers()" style="width: 100%;">🔄 Refresh Servers</button>
+        </div>
+
+        <div id="serverList" class="server-list">
+          <div class="loading">Loading servers...</div>
+        </div>
+
+        <div class="button-group">
+          <button class="button" onclick="joinGame()">JOIN SELECTED</button>
+          <button class="button secondary" onclick="goToMenu()">BACK</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #0f0; opacity: 0.7; text-align: center;">
+        <p><span class="status-indicator"></span>Real-time multiplayer • Shared zombies • Team gameplay</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    SURVIVOR-Z v1.0 - Multiplayer Hub
+  </footer>
+
+  <script>
+    const API_URL = window.location.hostname === 'localhost' ? 'http://localhost:3000' : `http://${window.location.host}`;
+    let selectedMode = null;
+    let selectedServer = null;
+    let servers = [];
+
+    // Load player name from localStorage
+    function loadPlayerName() {
+      const saved = localStorage.getItem('playerName');
+      if (saved) {
+        document.getElementById('playerNameInput').value = saved;
+        document.getElementById('nameStatus').textContent = '✓ Saved';
+      }
+    }
+
+    function saveName() {
+      const name = document.getElementById('playerNameInput').value.trim();
+      if (!name) {
+        alert('Please enter a name');
+        return;
+      }
+      localStorage.setItem('playerName', name);
+      document.getElementById('nameStatus').textContent = '✓ Name saved!';
+      setTimeout(() => {
+        document.getElementById('nameStatus').textContent = '';
+      }, 2000);
+    }
+
+    function selectMode(mode) {
+      selectedMode = mode;
+      
+      document.querySelectorAll('.mode-card').forEach(card => card.classList.remove('selected'));
+      event.target.closest('.mode-card').classList.add('selected');
+
+      document.querySelectorAll('.panel-section').forEach(section => section.classList.remove('active'));
+      
+      if (mode === 'host') {
+        document.getElementById('hostSection').classList.add('active');
+      } else if (mode === 'join') {
+        document.getElementById('joinSection').classList.add('active');
+        refreshServers();
+      }
+    }
+
+    async function hostGame() {
+      const name = document.getElementById('serverName').value.trim();
+      const maxPlayers = document.getElementById('maxPlayers').value;
+      const difficulty = document.getElementById('difficulty').value;
+      const playerName = document.getElementById('playerNameInput').value.trim();
+
+      if (!name || !playerName) {
+        alert('Please enter server name and player name');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_URL}/api/servers`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, maxPlayers: parseInt(maxPlayers), difficulty })
+        });
+
+        if (!response.ok) throw new Error('Failed to create server');
+        
+        const data = await response.json();
+        console.log('✓ Server created:', data);
+        
+        document.getElementById('serverCode').textContent = `📋 Share Code: ${data.shareCode}`;
+        document.getElementById('serverCode').style.display = 'block';
+        
+        // Redirect to game
+        localStorage.setItem('serverCode', data.shareCode);
+        setTimeout(() => {
+          window.location.href = `multiplayer-game.html?server=${data.id}`;
+        }, 1500);
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to create server: ' + error.message);
+      }
+    }
+
+    async function refreshServers() {
+      const list = document.getElementById('serverList');
+      list.innerHTML = '<div class="loading">Fetching servers...</div>';
+
+      try {
+        const response = await fetch(`${API_URL}/api/servers`);
+        servers = await response.json();
+        console.log('✓ Loaded servers:', servers);
+        
+        if (servers.length === 0) {
+          list.innerHTML = '<div class="loading" style="color: #ffaa00;">No servers available. Host one!</div>';
+          return;
+        }
+
+        list.innerHTML = '';
+        servers.forEach(server => {
+          const isFull = server.playerCount >= server.maxPlayers;
+          const card = document.createElement('div');
+          card.className = 'server-card';
+          card.onclick = () => selectServerCard(card, server);
+          
+          card.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+              <div style="flex: 1;">
+                <div style="font-weight: bold; color: #0f0; font-size: 1.1rem;">${server.name}</div>
+                <div style="color: #ffaa00; font-size: 0.9rem;">Difficulty: ${server.difficulty.toUpperCase()}</div>
+                <div style="color: #00ff00; font-size: 0.9rem;">Players: ${server.playerCount}/${server.maxPlayers}${isFull ? ' (FULL)' : ''}</div>
+                ${server.isBot ? '<div style="color: #0099ff; font-size: 0.85rem;">🤖 Bot-Hosted</div>' : ''}
+              </div>
+              <button onclick="selectServerCard(this.parentElement.parentElement, ${JSON.stringify(server).replace(/"/g, '&quot;')})" 
+                      ${isFull ? 'disabled' : ''} 
+                      style="padding: 6px 12px; background: ${isFull ? '#666' : '#0f0'}; color: ${isFull ? '#999' : '#000'}; border: none; border-radius: 3px; cursor: ${isFull ? 'not-allowed' : 'pointer'}; font-weight: bold;">
+                ${isFull ? 'FULL' : 'SELECT'}
+              </button>
+            </div>
+            <div style="margin-top: 8px; font-size: 0.85rem; color: #00ccff;">
+              Players: ${server.players.map(p => `${p.name}(${p.kills}K)`).join(', ') || 'None yet'}
+            </div>
+          `;
+          list.appendChild(card);
+        });
+      } catch (error) {
+        console.error('Error loading servers:', error);
+        list.innerHTML = '<div class="loading" style="color: #ff0000;">Failed to load servers</div>';
+      }
+    }
+
+    function selectServerCard(card, server) {
+      if (server.playerCount >= server.maxPlayers) return;
+      
+      document.querySelectorAll('.server-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedServer = server;
+    }
+
+    async function joinGame() {
+      if (!selectedServer) {
+        alert('Please select a server');
+        return;
+      }
+
+      const playerName = document.getElementById('playerNameInput').value.trim();
+      if (!playerName) {
+        alert('Please enter your name');
+        return;
+      }
+
+      window.location.href = `multiplayer-game.html?server=${selectedServer.id}`;
+    }
+
+    function goToMenu() {
+      window.location.href = 'menu.html';
+    }
+
+    // Initialize on load
+    loadPlayerName();
+  </script>
+
+</body>
+</html>

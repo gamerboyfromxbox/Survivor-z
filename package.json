@@ -1,0 +1,29 @@
+{
+  "name": "survivor-z",
+  "version": "1.0.0",
+  "description": "A zombie survival game built with A-Frame and WebXR for VR experiences.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gamerboyfromxbox/Survivor-z.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/gamerboyfromxbox/Survivor-z/issues"
+  },
+  "homepage": "https://github.com/gamerboyfromxbox/Survivor-z#readme",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "uuid": "^13.0.0",
+    "ws": "^8.20.0"
+  }
+}
